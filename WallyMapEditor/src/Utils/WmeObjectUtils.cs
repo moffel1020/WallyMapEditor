@@ -66,6 +66,7 @@ public static partial class WmeUtils
             LevelSound => ld.LevelSounds,
             AbstractCollision c => c.Parent?.Children ?? ld.Collisions,
             DynamicCollision => ld.DynamicCollisions,
+            DestructibleObject => ld.DestructibleObjects,
             AbstractItemSpawn i => i.Parent?.Children ?? ld.ItemSpawns,
             DynamicItemSpawn => ld.DynamicItemSpawns,
             NavNode n => n.Parent?.Children ?? ld.NavNodes,
