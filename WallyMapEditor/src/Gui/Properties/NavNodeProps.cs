@@ -47,6 +47,7 @@ public partial class PropertiesWindow
         ImGui.Separator();
         ImGui.Text("Path:");
 
+        // TODO: this is bad UX. it should be easy to select another navnode.
         const int BUTTONS_PER_LINE = 8;
         Action? remove = null;
         for (int i = 0; i < n.Path.Length; i++)
