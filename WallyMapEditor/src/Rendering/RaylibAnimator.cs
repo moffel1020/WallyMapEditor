@@ -8,6 +8,7 @@ using WallyMapSpinzor2;
 
 namespace WallyMapEditor;
 
+// TODO: replace this with the BrawlhallaAnimLib library
 public sealed class RaylibAnimator(RaylibCanvas canvas, AssetLoader loader)
 {
     private readonly struct BoneSprite
@@ -48,7 +49,6 @@ public sealed class RaylibAnimator(RaylibCanvas canvas, AssetLoader loader)
 
     public uint? GetAnimationFrameCount(Gfx gfx, string animName)
     {
-        // TODO: check how exactly the game does this
         if (gfx.AnimFile.StartsWith("SFX_"))
         {
             SwfFileData? swf = loader.LoadSwf(gfx.AnimFile);
@@ -251,7 +251,6 @@ public sealed class RaylibAnimator(RaylibCanvas canvas, AssetLoader loader)
     {
         trans *= WmsTransform.CreateScale(gfx.AnimScale, gfx.AnimScale);
 
-        // TODO: check how the game does this
         // swf animation
         if (gfx.AnimFile.StartsWith("SFX_"))
         {

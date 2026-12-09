@@ -124,6 +124,33 @@ public static class AddObjectPopup
         }
     }
 
+    private static void AddObjectWithDynamicAndDestructibleMenuHistory<N, D>(double posX, double posY, string dynName, Func<double, double, Maybe<N>> normalMenu, Action<N> normalCmdAdd, Action<D> dynamicCmdAdd, Action<DestructibleObject> dobCmdAdd, SelectionContext selection, CommandHistory cmd)
+        where D : AbstractDynamic<N>, new()
+        where N : ISerializable, IDrawable
+    {
+        Maybe<N> maybeItem = normalMenu(posX, posY);
+        if (maybeItem.TryGetValue(out N? item))
+        {
+            normalCmdAdd(item);
+            cmd.SetAllowMerge(false);
+            selection.Object = item;
+        }
+        if (ImGui.MenuItem(dynName))
+        {
+            D dynamic = new() { X = posX, Y = posY, Children = [], PlatID = "0" };
+            dynamicCmdAdd(dynamic);
+            cmd.SetAllowMerge(false);
+            selection.Object = dynamic;
+        }
+        if (ImGui.MenuItem(nameof(DestructibleObject)))
+        {
+            DestructibleObject dob = PropertiesWindow.DefaultDestructibleObject(posX, posY);
+            dobCmdAdd(dob);
+            cmd.SetAllowMerge(false);
+            selection.Object = dob;
+        }
+    }
+
     private static void AddObjectMenuHistory<N>(double posX, double posY, Func<double, double, Maybe<N>> menu, Action<N> cmdAdd, SelectionContext selection, CommandHistory cmd)
         where N : ISerializable
     {
@@ -152,9 +179,10 @@ public static class AddObjectPopup
     private static Maybe<AbstractCollision> AddCollisionMenu_(double posX, double posY) => AddCollisionMenu(posX, posY, posX + 100, posY);
 
     public static void AddDynamicCollisionMenuHistory(double posX, double posY, Level l, SelectionContext selection, CommandHistory cmd) =>
-        AddObjectWithDynamicMenuHistory<AbstractCollision, DynamicCollision>(posX, posY, "DynamicCollision", AddCollisionMenu_,
+        AddObjectWithDynamicAndDestructibleMenuHistory<AbstractCollision, DynamicCollision>(posX, posY, "DynamicCollision", AddCollisionMenu_,
             newVal => cmd.Add(new ArrayAddCommand<AbstractCollision>(val => l.Desc.Collisions = val, l.Desc.Collisions, newVal)),
             newVal => cmd.Add(new ArrayAddCommand<DynamicCollision>(val => l.Desc.DynamicCollisions = val, l.Desc.DynamicCollisions, newVal)),
+            newVal => cmd.Add(new ArrayAddCommand<DestructibleObject>(val => l.Desc.DestructibleObjects = val, l.Desc.DestructibleObjects, newVal)),
             selection, cmd);
 
     public static void AddDynamicNavNodeMenuHistory(double posX, double posY, Level l, SelectionContext selection, CommandHistory cmd) =>

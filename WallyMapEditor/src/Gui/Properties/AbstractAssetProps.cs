@@ -21,7 +21,7 @@ public sealed partial class PropertiesWindow
         {
             ImGui.Text($"Parent {a.Parent.GetType().Name}: ");
             ImGui.SameLine();
-            if (ImGui.Button($"{MapOverviewWindow.GetExtraObjectInfo(a.Parent)}"))
+            if (ImGui.Button($"^ {MapOverviewWindow.GetExtraObjectInfo(a.Parent)}"))
                 selection.Object = a.Parent;
             ImGui.Separator();
         }

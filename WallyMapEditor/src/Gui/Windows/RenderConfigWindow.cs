@@ -160,6 +160,7 @@ public sealed class RenderConfigWindow
         config.ShowAssets = ImGuiExt.Checkbox("Assets##config", config.ShowAssets);
         config.ShowBackground = ImGuiExt.Checkbox("Backgrounds##config", config.ShowBackground);
         config.AnimatedBackgrounds = ImGuiExt.Checkbox("Animate backgrounds##config", config.AnimatedBackgrounds);
+        config.ShowDestructibleObjectAssets = ImGuiExt.EnumCombo("Destructible Object Assets##config", config.ShowDestructibleObjectAssets);
 
         ImGui.SeparatorText("NavNodes##config");
         config.ShowNavNode = ImGuiExt.Checkbox("NavNodes##config", config.ShowNavNode);

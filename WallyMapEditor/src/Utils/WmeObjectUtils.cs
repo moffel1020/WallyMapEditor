@@ -59,7 +59,7 @@ public static partial class WmeUtils
         return obj switch
         {
             Background => ld.Backgrounds,
-            AbstractAsset a => a.GetAbstractAssetParentArray(ld),
+            AbstractAsset a => a.Parent is null ? ld.Assets : a.Parent.GetChildrenArray(a),
             AnimatedBackground => ld.AnimatedBackgrounds,
             LevelAnim => ld.LevelAnims,
             LevelAnimation => ld.LevelAnimations,
@@ -80,16 +80,6 @@ public static partial class WmeUtils
             _ => null,
         };
     }
-
-    private static AbstractAsset[] GetAbstractAssetParentArray(this AbstractAsset a, LevelDesc desc) =>
-        a.Parent is null
-            ? desc.Assets
-            : a.Parent switch
-            {
-                MovingPlatform mp => mp.Assets,
-                Platform p when p.AssetChildren is not null => p.AssetChildren,
-                _ => throw new UnreachableException(),
-            };
 
     private static bool SetParentArray(object obj, LevelDesc ld, object[] newArray)
     {
@@ -115,22 +105,11 @@ public static partial class WmeUtils
             ThrowIfBad<AbstractAsset>(newArray);
             AbstractAsset[] arr = Unsafe.As<AbstractAsset[]>(newArray);
 
-            if (a.Parent is MovingPlatform mp)
-            {
-                mp.Assets = arr;
-                return true;
-            }
-            else if (a.Parent is Platform p && p.AssetChildren is not null)
-            {
-                p.AssetChildren = arr;
-                return true;
-            }
-            else if (a.Parent is null)
-            {
+            if (a.Parent is null)
                 ld.Assets = arr;
-                return true;
-            }
-            return false;
+            else
+                a.Parent.SetChildrenArray(a, arr);
+            return true;
         }
         else if (obj is AnimatedBackground)
         {
@@ -516,6 +495,15 @@ public static partial class WmeUtils
                 (val1, val2, val3, val4) => (ts.RedTeamX, ts.BlueTeamX, ts.Y, ts.DoubleDigitsY) = (val1, val2, val3, val4),
                 ts.RedTeamX, ts.BlueTeamX, ts.Y, ts.DoubleDigitsY,
                 newTeamRedX, newTeamBlueX, newY, ts.DoubleDigitsY + dy
+            ));
+            return true;
+        }
+        else if (obj is DestructibleObject dob)
+        {
+            cmd.Add(new PropChangeCommand<double, double>(
+                (val1, val2) => (dob.X, dob.Y) = (val1, val2),
+                dob.X, dob.Y,
+                dob.X + dx, dob.Y + dy
             ));
             return true;
         }

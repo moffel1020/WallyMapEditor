@@ -47,6 +47,7 @@ public sealed class OverlayManager(EditorLevel level)
         DynamicRespawn dr => new AbstractDynamicOverlay<Respawn>(dr),
         DynamicNavNode dn => new AbstractDynamicOverlay<NavNode>(dn),
         CustomPath cp => new CustomPathOverlay(cp),
+        DestructibleObject dob => new DestructibleObjectOverlay(dob),
         _ => null
     };
 }

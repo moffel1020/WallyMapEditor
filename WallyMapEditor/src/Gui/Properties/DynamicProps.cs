@@ -115,17 +115,17 @@ public partial class PropertiesWindow
     private static Maybe<T> CreateDynamicChild<T>(AbstractDynamic<T> parent, LevelDesc? ld)
         where T : ISerializable, IDrawable => parent switch
         {
-            DynamicCollision col => CreateCollisionChild(col).Cast<T>(),
+            DynamicCollision col => CreateCollisionChild(col, "Add new child").Cast<T>(),
             DynamicItemSpawn item => CreateItemSpawnChild(item).Cast<T>(),
             DynamicRespawn res => CreateRespawnChild(res).Cast<T>(),
             DynamicNavNode n when ld is not null => CreateNavNodeChild(n, ld).Cast<T>(),
             _ => Maybe<T>.None
         };
 
-    private static Maybe<AbstractCollision> CreateCollisionChild(DynamicCollision parent)
+    private static Maybe<AbstractCollision> CreateCollisionChild(ICollisionParent parent, string text)
     {
         Maybe<AbstractCollision> result = new();
-        if (ImGui.Button("Add new child"))
+        if (ImGui.Button(text))
             ImGui.OpenPopup("AddChild##dynamic");
 
         if (ImGui.BeginPopup("AddChild##dynamic"))

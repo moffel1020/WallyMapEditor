@@ -23,9 +23,9 @@ public partial class PropertiesWindow
 
         if (ac.Parent is not null)
         {
-            ImGui.Text($"Parent DynamicCollision: ");
+            ImGui.Text($"Parent {ac.Parent.GetType().Name}: ");
             ImGui.SameLine();
-            if (ImGui.Button($"PlatID {ac.Parent.PlatID}"))
+            if (ImGui.Button($"^ {MapOverviewWindow.GetExtraObjectInfo(ac.Parent)}"))
                 selection.Object = ac.Parent;
             ImGui.Separator();
         }
@@ -86,7 +86,7 @@ public partial class PropertiesWindow
 
         ImGui.SeparatorText($"Pressure plate props##props{pc.GetHashCode()}");
         propChanged |= ShowNullablePlatIDEdit(val => pc.PlatID = val, pc.PlatID, level, cmd);
-        if (pc.Parent?.PlatID != pc.PlatID)
+        if (pc.Parent is DynamicCollision dc && dc.PlatID != pc.PlatID)
             ImGui.TextWrapped("Warning: Pressure plate asset PlatID and parent PlatID do not match");
         ImGui.Separator();
 
@@ -164,9 +164,11 @@ public partial class PropertiesWindow
             if (data.PowerNames is not null)
             {
                 ImGui.SameLine();
-                if (ImGui.Button($"Edit##trappower{i}"))
-                    ImGui.OpenPopup(POWER_POPUP_NAME + i);
-                propChanged |= PowerEditPopup(data.PowerNames, pc.TrapPowers[i], val => pc.TrapPowers[iCapture] = val, cmd, i.ToString());
+                ImGui.PushID($"trappower{i}");
+                if (ImGui.Button("Edit"))
+                    ImGui.OpenPopup(POWER_POPUP_NAME);
+                propChanged |= PowerEditPopup(data.PowerNames, pc.TrapPowers[i], val => pc.TrapPowers[iCapture] = val, cmd);
+                ImGui.PopID();
             }
 
             if (!fireOffsetXShared)
@@ -348,10 +350,10 @@ public partial class PropertiesWindow
     private const string POWER_POPUP_NAME = "PowerEdit";
     private static string _powerFilter = "";
 
-    private static bool PowerEditPopup(string[] allPowers, string currentPower, Action<string> change, CommandHistory cmd, string popupId = "")
+    private static bool PowerEditPopup(string[] allPowers, string currentPower, Action<string> change, CommandHistory cmd)
     {
         bool propChanged = false;
-        if (ImGui.BeginPopup(POWER_POPUP_NAME + popupId, ImGuiWindowFlags.NoMove))
+        if (ImGui.BeginPopup(POWER_POPUP_NAME, ImGuiWindowFlags.NoMove))
         {
             _powerFilter = ImGuiExt.InputText("##powerfilter", _powerFilter, flags: ImGuiInputTextFlags.None);
             if (_powerFilter != "")
@@ -364,7 +366,7 @@ public partial class PropertiesWindow
             ImGui.SameLine();
             ImGui.TextDisabled("(?)");
             if (ImGui.IsItemHovered())
-                ImGui.SetTooltip("Search through all powertypes in the game. Note that not all powers will be compatible with traps/lava and changing this can crash the game.");
+                ImGui.SetTooltip("Search through all powertypes in the game. Note that not all powers will be compatible, and changing this can crash the game.");
 
             string[] powers = [.. allPowers.Where(p => p.Contains(_powerFilter, StringComparison.CurrentCultureIgnoreCase))];
             string newPower = ImGuiExt.StringListBox("Power", currentPower, powers, 320.0f);

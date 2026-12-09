@@ -68,6 +68,9 @@ public sealed partial class PropertiesWindow
         DynamicItemSpawn di => ShowDynamicProps(di, level, data),
         DynamicRespawn dr => ShowDynamicProps(dr, level, data),
         DynamicNavNode dn => ShowDynamicProps(dn, level, data),
+
+        DestructibleObject dob => ShowDestructibleObjectProps(dob, level, data),
+
         _ => ShowUnimplementedProps()
     };
 }

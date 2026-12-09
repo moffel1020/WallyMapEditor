@@ -355,6 +355,7 @@ public sealed class MapOverviewWindow
         {
             ShowSelectableList(l.Desc.Collisions, selection, val => l.Desc.Collisions = val, cmd);
             ShowSelectableList(l.Desc.DynamicCollisions, selection, val => l.Desc.DynamicCollisions = val, cmd);
+            ShowSelectableList(l.Desc.DestructibleObjects, selection, val => l.Desc.DestructibleObjects = val, cmd);
         },
         () => addButton("collision", (x, y) => AddObjectPopup.AddDynamicCollisionMenuHistory(x, y, l, selection, cmd)));
 
@@ -509,10 +510,10 @@ public sealed class MapOverviewWindow
         Point p => $"({p.X:0.###}, {p.Y:0.###})",
         Group g => $"({g.GetCount(2)}/{g.GetCount(3)}/{g.GetCount(4)} {PropertiesWindow.BehaviorToString(g.Behavior)})",
 
-        DynamicCollision dc => $"({dc.PlatID})",
-        DynamicItemSpawn di => $"({di.PlatID})",
-        DynamicRespawn dr => $"({dr.PlatID})",
-        DynamicNavNode dn => $"({dn.PlatID})",
+        DynamicCollision dc => $"(PlatID {dc.PlatID})",
+        DynamicItemSpawn di => $"(PlatID {di.PlatID})",
+        DynamicRespawn dr => $"(PlatID {dr.PlatID})",
+        DynamicNavNode dn => $"(PlatID {dn.PlatID})",
 
         AbstractKeyFrame kf => $"({PropertiesWindow.FirstKeyFrameNum(kf)})",
 

@@ -451,6 +451,20 @@ public sealed class ExportWindow(PathPreferences prefs, BackupsList backups)
                     }
                 }
             }
+
+            // destructible objects
+            foreach (DestructibleObject dob in l.Desc.DestructibleObjects)
+            {
+                foreach (AbstractAsset child in dob.Assets)
+                    foreach (string warning in checkAsset(child, assetDirPath, brawlPath))
+                        yield return warning;
+                foreach (AbstractAsset child in dob.HurtAssets)
+                    foreach (string warning in checkAsset(child, assetDirPath, brawlPath))
+                        yield return warning;
+                foreach (AbstractAsset child in dob.TrimAssets)
+                    foreach (string warning in checkAsset(child, assetDirPath, brawlPath))
+                        yield return warning;
+            }
         }
 
         string? brawlPath = prefs.BrawlhallaPath;

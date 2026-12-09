@@ -21,6 +21,7 @@ public sealed class OverlayConfig : ISerializable, IDeserializable<OverlayConfig
     public required float RadiusKeyFramePosition { get; set; }
     public required float RadiusFireOffset { get; set; }
     public required float RadiusPathPoint { get; set; }
+    public required float RadiusDestructibleObjectPosition { get; set; }
 
     public required double SizeOffsetRespawnBox { get; set; }
     public required double SizeOffsetNavNodeBox { get; set; }
@@ -73,6 +74,9 @@ public sealed class OverlayConfig : ISerializable, IDeserializable<OverlayConfig
     public required RlColor ColorDynamicPosition { get; set; }
     public required RlColor UsingColorDynamicPosition { get; set; }
 
+    public required RlColor ColorDestructibleObjectPosition { get; set; }
+    public required RlColor UsingColorDestructibleObjectPosition { get; set; }
+
     public required RlColor ColorMovingPlatformPosition { get; set; }
     public required RlColor UsingColorMovingPlatformPosition { get; set; }
 
@@ -116,6 +120,7 @@ public sealed class OverlayConfig : ISerializable, IDeserializable<OverlayConfig
         RadiusKeyFramePosition = getFloat(nameof(RadiusKeyFramePosition), @default.RadiusKeyFramePosition);
         RadiusFireOffset = getFloat(nameof(RadiusFireOffset), @default.RadiusFireOffset);
         RadiusPathPoint = getFloat(nameof(RadiusPathPoint), @default.RadiusPathPoint);
+        RadiusDestructibleObjectPosition = getFloat(nameof(RadiusDestructibleObjectPosition), @default.RadiusDestructibleObjectPosition);
 
         SizeOffsetRespawnBox = getDouble(nameof(SizeOffsetRespawnBox), @default.SizeOffsetRespawnBox);
         SizeOffsetNavNodeBox = getDouble(nameof(SizeOffsetNavNodeBox), @default.SizeOffsetNavNodeBox);
@@ -155,6 +160,8 @@ public sealed class OverlayConfig : ISerializable, IDeserializable<OverlayConfig
         UsingColorSpawnBotBoundsBox = getColor(nameof(UsingColorSpawnBotBoundsBox), @default.UsingColorSpawnBotBoundsBox);
         ColorDynamicPosition = getColor(nameof(ColorDynamicPosition), @default.ColorDynamicPosition);
         UsingColorDynamicPosition = getColor(nameof(UsingColorDynamicPosition), @default.UsingColorDynamicPosition);
+        ColorDestructibleObjectPosition = getColor(nameof(ColorDestructibleObjectPosition), @default.ColorDestructibleObjectPosition);
+        UsingColorDestructibleObjectPosition = getColor(nameof(UsingColorDestructibleObjectPosition), @default.UsingColorDestructibleObjectPosition);
         ColorMovingPlatformPosition = getColor(nameof(ColorMovingPlatformPosition), @default.ColorMovingPlatformPosition);
         UsingColorMovingPlatformPosition = getColor(nameof(UsingColorMovingPlatformPosition), @default.UsingColorMovingPlatformPosition);
         ColorKeyFramePosition = getColor(nameof(ColorKeyFramePosition), @default.ColorKeyFramePosition);
@@ -190,6 +197,7 @@ public sealed class OverlayConfig : ISerializable, IDeserializable<OverlayConfig
         addValue(nameof(RadiusKeyFramePosition), RadiusKeyFramePosition);
         addValue(nameof(RadiusFireOffset), RadiusFireOffset);
         addValue(nameof(RadiusPathPoint), RadiusPathPoint);
+        addValue(nameof(RadiusDestructibleObjectPosition), RadiusDestructibleObjectPosition);
         addValue(nameof(SizeOffsetRespawnBox), SizeOffsetRespawnBox);
         addValue(nameof(SizeOffsetNavNodeBox), SizeOffsetNavNodeBox);
         addValue(nameof(LineWidthParentAssetScale), LineWidthParentAssetScale);
@@ -227,6 +235,8 @@ public sealed class OverlayConfig : ISerializable, IDeserializable<OverlayConfig
         addColor(nameof(UsingColorSpawnBotBoundsBox), UsingColorSpawnBotBoundsBox);
         addColor(nameof(ColorDynamicPosition), ColorDynamicPosition);
         addColor(nameof(UsingColorDynamicPosition), UsingColorDynamicPosition);
+        addColor(nameof(ColorDestructibleObjectPosition), ColorDestructibleObjectPosition);
+        addColor(nameof(UsingColorDestructibleObjectPosition), UsingColorDestructibleObjectPosition);
         addColor(nameof(ColorMovingPlatformPosition), ColorMovingPlatformPosition);
         addColor(nameof(UsingColorMovingPlatformPosition), UsingColorMovingPlatformPosition);
         addColor(nameof(ColorKeyFramePosition), ColorKeyFramePosition);
@@ -273,6 +283,7 @@ public sealed class OverlayConfig : ISerializable, IDeserializable<OverlayConfig
         RadiusKeyFramePosition = DEFAULT_RADIUS,
         RadiusFireOffset = DEFAULT_RADIUS,
         RadiusPathPoint = DEFAULT_RADIUS,
+        RadiusDestructibleObjectPosition = DEFAULT_RADIUS,
         SizeOffsetNavNodeBox = DEFAULT_SIZE_OFFSET,
         SizeOffsetRespawnBox = DEFAULT_SIZE_OFFSET,
         LineWidthParentAssetScale = 20,
@@ -310,6 +321,8 @@ public sealed class OverlayConfig : ISerializable, IDeserializable<OverlayConfig
         UsingColorSpawnBotBoundsBox = TransparentWhite,
         ColorDynamicPosition = TransparentRed,
         UsingColorDynamicPosition = TransparentPink,
+        ColorDestructibleObjectPosition = TransparentRed,
+        UsingColorDestructibleObjectPosition = TransparentPink,
         ColorMovingPlatformPosition = TransparentRed,
         UsingColorMovingPlatformPosition = TransparentPink,
         ColorKeyFramePosition = TransparentYellow,

@@ -369,6 +369,13 @@ public sealed class AssetOverlay(AbstractAsset asset) : IOverlay
         null => WmsTransform.IDENTITY
     };
 
+    public static WmsTransform FullTransform(IAssetParent? a, RenderContext context) => a switch
+    {
+        AbstractAsset aa => FullTransform(aa, context),
+        DestructibleObject dob => dob.AssetTransform,
+        _ => WmsTransform.IDENTITY
+    };
+
     private static WmsTransform GetMovingPlatformTransform(MovingPlatform m, RenderContext context)
     {
         return context.MovingPlatformTransform.GetValueOrDefault(m, WmsTransform.IDENTITY);
