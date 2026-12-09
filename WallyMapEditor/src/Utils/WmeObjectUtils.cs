@@ -163,6 +163,14 @@ public static partial class WmeUtils
             ld.DynamicCollisions = arr;
             return true;
         }
+        else if (obj is DestructibleObject)
+        {
+            ThrowIfBad<DestructibleObject>(newArray);
+            DestructibleObject[] arr = Unsafe.As<DestructibleObject[]>(newArray);
+
+            ld.DestructibleObjects = arr;
+            return true;
+        }
         else if (obj is AbstractItemSpawn i)
         {
             ThrowIfBad<AbstractItemSpawn>(newArray);
