@@ -73,7 +73,6 @@ public sealed class LevelLoader
     {
         AssetDir = "UnknownLevel",
         LevelName = "UnknownLevel",
-        SlowMult = 1,
         CameraBounds = new()
         {
             X = 0,
@@ -89,24 +88,13 @@ public sealed class LevelLoader
             H = 1000,
         },
         Backgrounds = [new() { AssetName = "BG_Brawlhaven.jpg", W = 2048, H = 1151 }],
-        LevelSounds = [],
-        Assets = [],
-        LevelAnims = [],
-        LevelAnimations = [],
-        Volumes = [],
-        Collisions = [],
-        DynamicCollisions = [],
-        Respawns = [],
-        DynamicRespawns = [],
-        ItemSpawns = [],
-        DynamicItemSpawns = [],
+        // needed to avoid a crash with bots
         NavNodes = [
-            new NavNode() { X = 2000, Y = 1500, NavID = 1, Type = NavNodeTypeEnum.G, Path = [(2, NavNodePathTypeFlags.G)] },
-            new NavNode() { X = 3000, Y = 1500, NavID = 2, Type = NavNodeTypeEnum.G, Path = [(1, NavNodePathTypeFlags.G)] },
+            new() { X = 2000, Y = 1500, NavID = 1, Type = NavNodeTypeEnum.G, Path = [(2, NavNodePathTypeFlags.G)] },
+            new() { X = 3000, Y = 1500, NavID = 2, Type = NavNodeTypeEnum.G, Path = [(1, NavNodePathTypeFlags.G)] },
         ],
-        DynamicNavNodes = [],
-        WaveDatas = [],
-        AnimatedBackgrounds = [],
+        // needed to avoid a crash
+        Respawns = [new() { X = 2500, Y = 2000 }],
     };
 
     public static LevelType DefaultLevelType => new()
