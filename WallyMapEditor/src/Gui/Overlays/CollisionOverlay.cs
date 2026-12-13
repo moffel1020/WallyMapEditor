@@ -262,29 +262,26 @@ public class CollisionOverlay(AbstractCollision col) : IOverlay
     private static (double, double)? GetClosestCollisionPoint(EditorLevel level, AbstractCollision current, double x, double y, OverlayData data)
     {
         LevelDesc ld = level.Level.Desc;
-        IEnumerable<(double, double)> otherPoints = ld.Collisions.Where(c => c != current)
-            .SelectMany(IEnumerable<(double, double)> (c) => [(c.X1, c.Y1), (c.X2, c.Y2)])
-            .Concat(CollisionPointsAbsolute(ld.DynamicCollisions, data.Context, current));
+        IEnumerable<(double, double)> otherPoints = ld.Collisions
+            .Concat(ld.DynamicCollisions.SelectMany(dc => dc.Children))
+            .Concat(ld.DestructibleObjects.SelectMany(@do => @do.Collisions))
+            .Where(c => c != current) // don't snap to self
+            .SelectMany(c => CollisionPointsAbsolute(c, data.Context));
 
         return otherPoints.Any() ? otherPoints.MinBy(p => DistanceSquared(x, y, p.Item1, p.Item2)) : null;
     }
 
-    private static IEnumerable<(double, double)> CollisionPointsAbsolute(IEnumerable<DynamicCollision> dynamics, RenderContext context, AbstractCollision exclude)
+    private static IEnumerable<(double, double)> CollisionPointsAbsolute(AbstractCollision ac, RenderContext context)
     {
-        foreach (DynamicCollision dc in dynamics)
+        (double offsetX, double offsetY) = (0, 0);
+        if (ac.Parent is ICollisionParent parent)
         {
-            MovingPlatform? movingPlatform = context.MovingPlatformByPlatID.GetValueOrDefault(dc.PlatID, []).FirstOrDefault();
-            if (movingPlatform is not null)
-            {
-                (double offX, double offY) = context.MovingPlatformDynamicOffset[movingPlatform];
-                foreach (AbstractCollision ac in dc.Children)
-                {
-                    if (ac == exclude) continue;
-                    yield return (ac.X1 + dc.X + offX, ac.Y1 + dc.Y + offY);
-                    yield return (ac.X2 + dc.X + offX, ac.Y2 + dc.Y + offY);
-                }
-            }
+            (double parentOffX, double parentOffY) = parent.GetOffset(context);
+            (offsetX, offsetY) = (parent.X + parentOffX, parent.Y + parentOffY);
         }
+
+        yield return (ac.X1 + offsetX, ac.Y1 + offsetY);
+        yield return (ac.X2 + offsetX, ac.Y2 + offsetY);
     }
 
     private static double DistanceSquared(double x1, double y1, double x2, double y2) => (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
