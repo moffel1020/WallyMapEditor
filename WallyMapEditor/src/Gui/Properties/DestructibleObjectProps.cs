@@ -1,6 +1,7 @@
 using WallyMapSpinzor2;
 using ImGuiNET;
 using System;
+using System.Linq;
 
 namespace WallyMapEditor;
 
@@ -111,13 +112,19 @@ partial class PropertiesWindow
         CommandHistory cmd = level.CommandHistory;
         SelectionContext selection = level.Selection;
 
-        return ImGuiExt.EditArrayHistory("", assets, setAssets,
+        // this sucks but it works
+        // filter to only the right type
+        DestructibleObject.AssetChild[] assets_ = [.. assets.Where((a) => a.Type == type)];
+        // when setting, remove all the ones from the type, and put the new ones in
+        void setAssets_(DestructibleObject.AssetChild[] newArr) => setAssets([.. assets.Where((a) => a.Type != type), .. newArr]);
+
+        return ImGuiExt.EditArrayHistory("", assets_, setAssets_,
         () => CreateNewDestructibleObjectAssetChild(dob, type),
         index =>
         {
             if (index != 0)
                 ImGui.Separator();
-            DestructibleObject.AssetChild child = assets[index];
+            DestructibleObject.AssetChild child = assets_[index];
             bool changed = false;
             if (ImGui.TreeNode($"{child.GetType().Name} {MapOverviewWindow.GetExtraObjectInfo(child)}###props"))
             {
@@ -138,7 +145,7 @@ partial class PropertiesWindow
         Maybe<DestructibleObject.AssetChild> result = new();
         if (ImGui.Button("Add new asset"))
         {
-            Asset @base = DefaultAsset(parent.X, parent.Y);
+            Asset @base = DefaultAsset(0, 0);
             result = new DestructibleObject.AssetChild()
             {
                 AssetName = @base.AssetName,
@@ -160,25 +167,25 @@ partial class PropertiesWindow
 
         DestructibleObject result = new()
         {
-            X = posX,
-            Y = posY,
+            X = posX - width / 2,
+            Y = posY - height / 2,
             HP = 100,
             HurtThreshold = 50,
             // box
             Collisions = [
                 // top
-                new HardCollision() { X1 = -width / 2, X2 = width / 2, Y1 = -height / 2, Y2 = -height / 2 },
+                new HardCollision() { X1 = 0, X2 = width, Y1 = 0, Y2 = 0 },
                 // bottom
-                new HardCollision() { X1 = -width / 2, X2 = width / 2, Y1 = height / 2, Y2 = height / 2 },
+                new HardCollision() { X1 = 0, X2 = width, Y1 = height, Y2 = height },
                 // left
-                new HardCollision() { X1 = -width / 2, X2 = -width / 2, Y1 = -height / 2, Y2 = height / 2 },
+                new HardCollision() { X1 = 0, X2 = 0, Y1 = 0, Y2 = height },
                 // right
-                new HardCollision() { X1 = width / 2, X2 = width / 2, Y1 = -height / 2, Y2 = height / 2 },
+                new HardCollision() { X1 = width, X2 = width, Y1 = 0, Y2 = height },
             ],
             AssetChildren = [
-                new() { Type = DestructibleObjectChildTypeEnum.BASE, AssetName = "../LostLabyrinth/Platform_Teros1.png", X = -width / 2, Y = -height / 2, W = width, H = height },
-                new() { Type = DestructibleObjectChildTypeEnum.HURT, AssetName = "../LostLabyrinth/Platform_Teros4.png", X = -width / 2, Y = -height / 2, W = width, H = height },
-                new() { Type = DestructibleObjectChildTypeEnum.TRIM, AssetName = "../Batavia/BAT_Mist1.png", X = -width / 2, Y = -height / 2, W = width, H = height },
+                new() { Type = DestructibleObjectChildTypeEnum.BASE, AssetName = "../LostLabyrinth/Platform_Teros1.png", X = 0, Y = 0, W = width, H = height },
+                new() { Type = DestructibleObjectChildTypeEnum.HURT, AssetName = "../LostLabyrinth/Platform_Teros4.png", X = 0, Y = 0, W = width, H = height },
+                new() { Type = DestructibleObjectChildTypeEnum.TRIM, AssetName = "../Batavia/BAT_Mist1.png", X = 0, Y = 0, W = width, H = height },
             ],
         };
         foreach (AbstractCollision col in result.Collisions) col.Parent = result;

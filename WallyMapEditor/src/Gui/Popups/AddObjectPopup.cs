@@ -33,7 +33,7 @@ public static class AddObjectPopup
         if (ImGui.BeginMenu("Collisions")) { AddDynamicCollisionMenuHistory(posX, posY, l, selection, cmd); ImGui.EndMenu(); }
         if (ImGui.BeginMenu("ItemSpawns")) { AddDynamicItemSpawnMenuHistory(posX, posY, l, selection, cmd); ImGui.EndMenu(); }
         if (ImGui.BeginMenu("Respawns")) { AddDynamicRespawnMenuHistory(posX, posY, l, selection, cmd); ImGui.EndMenu(); }
-        if (ImGui.BeginMenu("Platforms")) { AddAssetMenu2History(posX, posY, l, selection, cmd); ImGui.EndMenu(); }
+        if (ImGui.BeginMenu("Assets")) { AddAssetMenu2History(posX, posY, l, selection, cmd); ImGui.EndMenu(); }
         if (ImGui.BeginMenu("NavNodes")) { AddDynamicNavNodeMenuHistory(posX, posY, l, selection, cmd); ImGui.EndMenu(); }
         if (ImGui.BeginMenu("Volumes")) { AddVolumeMenuHistory(posX, posY, l, selection, cmd); ImGui.EndMenu(); }
         if (ImGui.MenuItem(nameof(DestructibleObject)))
