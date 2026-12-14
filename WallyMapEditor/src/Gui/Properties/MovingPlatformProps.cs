@@ -40,13 +40,13 @@ public partial class PropertiesWindow
                 bool changed = false;
                 if (index >= mp.Assets.Length) return false;
                 AbstractAsset child = mp.Assets[index];
-                if (ImGui.TreeNode($"{child.GetType().Name} {MapOverviewWindow.GetExtraObjectInfo(child)}###{child.GetHashCode()}"))
+                if (ImGui.TreeNode($"{child.GetType().Name} {MapOverviewWindow.GetExtraObjectInfo(child)}###props"))
                 {
                     changed |= ShowProperties(child, level, data);
                     ImGui.TreePop();
                 }
 
-                if (ImGui.Button($"Select##mpchild{index}"))
+                if (ImGui.Button($"Select##select"))
                     selection.Object = child;
                 ImGui.SameLine();
 
@@ -60,7 +60,7 @@ public partial class PropertiesWindow
     {
         foreach (DynamicCollision dc in desc.DynamicCollisions.Where(d => mp.PlatID == d.PlatID).SkipLast(1))
         {
-            if (ImGui.Button($"Collision ({dc.X:0.###}, {dc.Y:0.###})##{dc.GetHashCode()}") && selection is not null)
+            if (ImGui.Button($"Collision ({dc.X:0.###}, {dc.Y:0.###})###{dc.GetHashCode()}") && selection is not null)
                 selection.Object = dc;
             ImGui.SameLine();
             ImGui.TextDisabled("(disabled)");
@@ -69,19 +69,19 @@ public partial class PropertiesWindow
         }
 
         if (desc.DynamicCollisions.LastOrDefault(d => mp.PlatID == d.PlatID) is DynamicCollision lastDc)
-            if (ImGui.Button($"Collision ({lastDc.X:0.###}, {lastDc.Y:0.###})##{lastDc.GetHashCode()}") && selection is not null)
+            if (ImGui.Button($"Collision ({lastDc.X:0.###}, {lastDc.Y:0.###})###{lastDc.GetHashCode()}") && selection is not null)
                 selection.Object = lastDc;
 
         foreach (DynamicRespawn dr in desc.DynamicRespawns.Where(d => d.PlatID == mp.PlatID))
-            if (ImGui.Button($"Respawn ({dr.X:0.###}, {dr.Y:0.###})##{dr.GetHashCode()}") && selection is not null)
+            if (ImGui.Button($"Respawn ({dr.X:0.###}, {dr.Y:0.###})###{dr.GetHashCode()}") && selection is not null)
                 selection.Object = dr;
 
         foreach (DynamicItemSpawn di in desc.DynamicItemSpawns.Where(d => d.PlatID == mp.PlatID))
-            if (ImGui.Button($"ItemSpawn ({di.X:0.###}, {di.Y:0.###})##{di.GetHashCode()}") && selection is not null)
+            if (ImGui.Button($"ItemSpawn ({di.X:0.###}, {di.Y:0.###})###{di.GetHashCode()}") && selection is not null)
                 selection.Object = di;
 
         foreach (DynamicNavNode dn in desc.DynamicNavNodes.Where(d => d.PlatID == mp.PlatID))
-            if (ImGui.Button($"NavNode ({dn.X:0.###}, {dn.Y:0.###})##{dn.GetHashCode()}") && selection is not null)
+            if (ImGui.Button($"NavNode ({dn.X:0.###}, {dn.Y:0.###})###{dn.GetHashCode()}") && selection is not null)
                 selection.Object = dn;
     }
 

@@ -23,7 +23,7 @@ public partial class PropertiesWindow
         propChanged |= ImGuiExt.DragNullableDoubleHistory("Speed4", w.Speed4, w.Speed3 ?? w.Speed ?? 8, val => w.Speed4 = val, cmd, minValue: 0);
         // use nullable-like editing to be more user friendly (0 means no loop)
         propChanged |= ImGuiExt.DragNullableUIntHistory("LoopIdx", w.LoopIdx == 0 ? null : w.LoopIdx, 1, val => w.LoopIdx = val ?? 0, cmd, minValue: 1, maxValue: (uint)w.Groups.Length - 1);
-        if (ImGui.CollapsingHeader($"CustomPaths##props{w.GetHashCode()}"))
+        if (ImGui.CollapsingHeader("CustomPaths"))
         {
             propChanged |= ImGuiExt.EditArrayHistory("##custompathslist", w.CustomPaths, val => w.CustomPaths = val,
             () => CreateNewCustomPath(w),
@@ -31,20 +31,20 @@ public partial class PropertiesWindow
             {
                 bool changed = false;
                 CustomPath cp = w.CustomPaths[index];
-                if (ImGui.TreeNode($"CustomPath {MapOverviewWindow.GetExtraObjectInfo(cp)}###customPaths{cp.GetHashCode()}"))
+                if (ImGui.TreeNode($"CustomPath {MapOverviewWindow.GetExtraObjectInfo(cp)}###props"))
                 {
                     changed |= ShowProperties(cp, level, data);
                     ImGui.TreePop();
                 }
 
-                if (ImGui.Button($"Select##select{cp.GetHashCode()}"))
+                if (ImGui.Button($"Select##select"))
                     selection.Object = cp;
                 ImGui.SameLine();
 
                 return changed;
             }, cmd);
         }
-        if (ImGui.CollapsingHeader($"Groups##props{w.GetHashCode()}"))
+        if (ImGui.CollapsingHeader("Groups"))
         {
             propChanged |= ImGuiExt.EditArrayHistory("##groupslist", w.Groups, val => w.Groups = val,
             () => CreateNewGroup(w),
@@ -52,7 +52,7 @@ public partial class PropertiesWindow
             {
                 bool changed = false;
                 Group g = w.Groups[index];
-                if (ImGui.TreeNode($"Group {MapOverviewWindow.GetExtraObjectInfo(g)}###groups{g.GetHashCode()}"))
+                if (ImGui.TreeNode($"Group {MapOverviewWindow.GetExtraObjectInfo(g)}###props"))
                 {
                     changed |= ShowProperties(g, level, data);
                     ImGui.TreePop();
@@ -66,13 +66,13 @@ public partial class PropertiesWindow
     public static bool ShowCustomPathProps(CustomPath cp, EditorLevel level, PropertiesWindowData data)
     {
         bool propChanged = false;
-        propChanged |= ImGuiExt.EditArrayHistory($"##custompathPoints{cp.GetHashCode()}", cp.Points, val => cp.Points = val,
+        propChanged |= ImGuiExt.EditArrayHistory("", cp.Points, val => cp.Points = val,
         () => CreateNewPoint(cp),
         index =>
         {
             bool changed = false;
             Point p = cp.Points[index];
-            if (ImGui.TreeNode($"Point {MapOverviewWindow.GetExtraObjectInfo(p)}###points{p.GetHashCode()}"))
+            if (ImGui.TreeNode($"Point {MapOverviewWindow.GetExtraObjectInfo(p)}###props"))
             {
                 changed |= ShowProperties(p, level, data);
                 ImGui.TreePop();

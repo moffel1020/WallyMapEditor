@@ -36,11 +36,11 @@ public partial class PropertiesWindow
         ImGui.Separator();
 
         propChanged |= WmeUtils.ObjectChangeType(ac, ld, cmd, ShowChangeColTypeMenu);
-        propChanged |= ImGuiExt.DragDoubleHistory($"X1##props{ac.GetHashCode()}", ac.X1, val => ac.X1 = val, cmd);
-        propChanged |= ImGuiExt.DragDoubleHistory($"Y1##props{ac.GetHashCode()}", ac.Y1, val => ac.Y1 = val, cmd);
-        propChanged |= ImGuiExt.DragDoubleHistory($"X2##props{ac.GetHashCode()}", ac.X2, val => ac.X2 = val, cmd);
-        propChanged |= ImGuiExt.DragDoubleHistory($"Y2##props{ac.GetHashCode()}", ac.Y2, val => ac.Y2 = val, cmd);
-        propChanged |= ImGuiExt.GenericStringComboHistory($"Team##props{ac.GetHashCode()}", ac.Team, val => ac.Team = val,
+        propChanged |= ImGuiExt.DragDoubleHistory("X1", ac.X1, val => ac.X1 = val, cmd);
+        propChanged |= ImGuiExt.DragDoubleHistory("Y1", ac.Y1, val => ac.Y1 = val, cmd);
+        propChanged |= ImGuiExt.DragDoubleHistory("X2", ac.X2, val => ac.X2 = val, cmd);
+        propChanged |= ImGuiExt.DragDoubleHistory("Y2", ac.Y2, val => ac.Y2 = val, cmd);
+        propChanged |= ImGuiExt.GenericStringComboHistory("Team", ac.Team, val => ac.Team = val,
         t => t switch
         {
             0 => "None",
@@ -51,16 +51,16 @@ public partial class PropertiesWindow
             "None" => 0,
             _ => int.Parse(t),
         }, [0, 1, 2, 3, 4, 5], cmd);
-        propChanged |= ImGuiExt.NullableEnumComboHistory($"Flag##{ac.GetHashCode()}", ac.Flag, val => ac.Flag = val, cmd);
+        propChanged |= ImGuiExt.NullableEnumComboHistory("Flag", ac.Flag, val => ac.Flag = val, cmd);
         ImGuiExt.HintTooltip(Strings.UI_COLLISION_FLAG_TOOLTIP);
-        propChanged |= ImGuiExt.NullableEnumComboHistory($"ColorFlag##{ac.GetHashCode()}", ac.ColorFlag, val => ac.ColorFlag = val, cmd);
+        propChanged |= ImGuiExt.NullableEnumComboHistory("ColorFlag", ac.ColorFlag, val => ac.ColorFlag = val, cmd);
         ImGuiExt.HintTooltip(Strings.UI_COLLISION_COLOR_FLAG_TOOLTIP);
 
         ImGui.SeparatorText("Anchor");
         ImGuiExt.HintTooltip(Strings.UI_COLLISION_ANCHOR_TOOLTIP);
         propChanged |= ImGuiExt.DragNullableDoublePairHistory(
             "anchor",
-            $"AnchorX##props{ac.GetHashCode()}", $"AnchorY##props{ac.GetHashCode()}",
+            "AnchorX", "AnchorY",
             ac.AnchorX, ac.AnchorY,
             (ac.X1 + ac.X2) / 2 + (ac.Parent?.X ?? 0), (ac.Y1 + ac.Y2) / 2 + (ac.Parent?.Y ?? 0),
             (val1, val2) => (ac.AnchorX, ac.AnchorY) = (val1, val2),
@@ -69,8 +69,8 @@ public partial class PropertiesWindow
 
         ImGui.SeparatorText("Normal");
         ImGuiExt.HintTooltip(Strings.UI_COLLISION_NORMAL_TOOLTIP);
-        propChanged |= ImGuiExt.DragDoubleHistory($"NormalX##props{ac.GetHashCode()}", ac.NormalX, val => ac.NormalX = val, cmd, speed: 0.01f, minValue: -1, maxValue: 1);
-        propChanged |= ImGuiExt.DragDoubleHistory($"NormalY##props{ac.GetHashCode()}", ac.NormalY, val => ac.NormalY = val, cmd, speed: 0.01f, minValue: -1, maxValue: 1);
+        propChanged |= ImGuiExt.DragDoubleHistory("NormalX", ac.NormalX, val => ac.NormalX = val, cmd, speed: 0.01f, minValue: -1, maxValue: 1);
+        propChanged |= ImGuiExt.DragDoubleHistory("NormalY", ac.NormalY, val => ac.NormalY = val, cmd, speed: 0.01f, minValue: -1, maxValue: 1);
 
         return propChanged;
     }
@@ -84,7 +84,7 @@ public partial class PropertiesWindow
         bool propChanged = false;
         propChanged |= ShowAbstractCollisionProps(pc, level);
 
-        ImGui.SeparatorText($"Pressure plate props##props{pc.GetHashCode()}");
+        ImGui.SeparatorText("Pressure plate props");
         propChanged |= ShowNullablePlatIDEdit(val => pc.PlatID = val, pc.PlatID, level, cmd);
         if (pc.Parent is DynamicCollision dc && dc.PlatID != pc.PlatID)
             ImGui.TextWrapped("Warning: Pressure plate asset PlatID and parent PlatID do not match");
@@ -96,11 +96,11 @@ public partial class PropertiesWindow
         {
             ImGuiExt.Animation(data.Canvas, pc.Gfx, "Ready", 0);
         }
-        propChanged |= ImGuiExt.DragDoubleHistory($"AnimOffsetX##props{pc.GetHashCode()}", pc.AnimOffsetX, val => pc.AnimOffsetX = val, cmd);
-        propChanged |= ImGuiExt.DragDoubleHistory($"AnimOffsetY##props{pc.GetHashCode()}", pc.AnimOffsetY, val => pc.AnimOffsetY = val, cmd);
-        propChanged |= ImGuiExt.DragDoubleHistory($"AnimRotation##props{pc.GetHashCode()}", pc.AnimRotation, val => pc.AnimRotation = BrawlhallaMath.SafeMod(val, 360.0), cmd);
-        propChanged |= ImGuiExt.DragIntHistory($"Cooldown##props{pc.GetHashCode()}", pc.Cooldown, val => pc.Cooldown = val, cmd, minValue: 0);
-        propChanged |= ImGuiExt.CheckboxHistory($"FaceLeft##props{pc.GetHashCode()}", pc.FaceLeft, val => pc.FaceLeft = val, cmd);
+        propChanged |= ImGuiExt.DragDoubleHistory("AnimOffsetX", pc.AnimOffsetX, val => pc.AnimOffsetX = val, cmd);
+        propChanged |= ImGuiExt.DragDoubleHistory("AnimOffsetY", pc.AnimOffsetY, val => pc.AnimOffsetY = val, cmd);
+        propChanged |= ImGuiExt.DragDoubleHistory("AnimRotation", pc.AnimRotation, val => pc.AnimRotation = BrawlhallaMath.SafeMod(val, 360.0), cmd);
+        propChanged |= ImGuiExt.DragIntHistory("Cooldown", pc.Cooldown, val => pc.Cooldown = val, cmd, minValue: 0);
+        propChanged |= ImGuiExt.CheckboxHistory("FaceLeft", pc.FaceLeft, val => pc.FaceLeft = val, cmd);
 
         ImGui.SeparatorText("Powers");
 
@@ -151,8 +151,10 @@ public partial class PropertiesWindow
         {
             int iCapture = i;
             string trapPower = pc.TrapPowers[i];
+            ImGui.PushID(i);
+            ImGui.PushID(trapPower);
 
-            if (ImGuiExt.ButtonDisabledIf(pc.TrapPowers.Length < 2, $"Remove##{i}{trapPower.GetHashCode()}"))
+            if (ImGuiExt.ButtonDisabledIf(pc.TrapPowers.Length < 2, "Remove"))
             {
                 string[] newTrapPowers = WmeUtils.RemoveAt(pc.TrapPowers, i);
                 double[]? newFireOffsetX = fireOffsetXShared ? null : WmeUtils.RemoveAt(pc.FireOffsetX, i);
@@ -164,16 +166,14 @@ public partial class PropertiesWindow
             if (data.PowerNames is not null)
             {
                 ImGui.SameLine();
-                ImGui.PushID($"trappower{i}");
-                if (ImGui.Button("Edit"))
+                if (ImGui.Button("Edit##trappower"))
                     ImGui.OpenPopup(POWER_POPUP_NAME);
                 propChanged |= PowerEditPopup(data.PowerNames, pc.TrapPowers[i], val => pc.TrapPowers[iCapture] = val, cmd);
-                ImGui.PopID();
             }
 
             if (!fireOffsetXShared)
             {
-                double newOffset = ImGuiExt.DragDouble($"FireOffsetX##{i}", pc.FireOffsetX[i]);
+                double newOffset = ImGuiExt.DragDouble("FireOffsetX", pc.FireOffsetX[i]);
                 if (newOffset != pc.FireOffsetX[i])
                 {
                     cmd.Add(new PropChangeCommand<double>(val => pc.FireOffsetX[iCapture] = val, pc.FireOffsetX[i], newOffset));
@@ -183,7 +183,7 @@ public partial class PropertiesWindow
 
             if (!fireOffsetYShared)
             {
-                double newOffset = ImGuiExt.DragDouble($"FireOffsetY##{i}", pc.FireOffsetY[i]);
+                double newOffset = ImGuiExt.DragDouble("FireOffsetY", pc.FireOffsetY[i]);
                 if (newOffset != pc.FireOffsetY[i])
                 {
                     cmd.Add(new PropChangeCommand<double>(val => pc.FireOffsetY[iCapture] = val, pc.FireOffsetY[i], newOffset));
@@ -193,6 +193,9 @@ public partial class PropertiesWindow
 
             if (i != pc.TrapPowers.Length - 1)
                 ImGui.Separator();
+
+            ImGui.PopID();
+            ImGui.PopID();
         }
         ImGuiExt.EndStyledChild();
 
@@ -217,7 +220,7 @@ public partial class PropertiesWindow
 
         bool propChanged = ShowAbstractCollisionProps(lc, level);
 
-        ImGui.SeparatorText($"Lava collision props##props{lc.GetHashCode()}");
+        ImGui.SeparatorText("Lava collision props");
         if (data.PowerNames is null)
         {
             ImGui.Text("In order to edit the LavaPower, import powerTypes.csv");
@@ -226,11 +229,13 @@ public partial class PropertiesWindow
         }
         else
         {
+            ImGui.PushID("lavapower");
             ImGui.Text($"LavaPower: {lc.LavaPower}");
             ImGui.SameLine();
-            if (ImGui.Button("Edit##lavapower"))
+            if (ImGui.Button("Edit"))
                 ImGui.OpenPopup(POWER_POPUP_NAME);
             propChanged |= PowerEditPopup(data.PowerNames, lc.LavaPower, val => lc.LavaPower = val, cmd);
+            ImGui.PopID();
         }
 
         return propChanged;

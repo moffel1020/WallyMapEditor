@@ -296,14 +296,16 @@ public sealed class MapOverviewWindow
             if (l.Desc.Mud is not null && l.Desc.Mud.IsValid)
             {
                 LevelMud lm = l.Desc.Mud;
-                if (ImGui.Button($"x##{lm.GetHashCode()}"))
+                ImGui.PushID(lm.GetHashCode());
+                if (ImGui.Button("x"))
                 {
                     cmd.Add(new PropChangeCommand<LevelMud?>((lm) => l.Desc.Mud = lm, l.Desc.Mud, null), false);
                     _propChanged |= true;
                 }
                 ImGui.SameLine();
-                if (ImGui.Selectable($"{lm.GetType().Name} {GetExtraObjectInfo(lm)}###selectable{lm.GetHashCode()}", selection.Object == lm))
+                if (ImGui.Selectable($"{lm.GetType().Name} {GetExtraObjectInfo(lm)}###select", selection.Object == lm))
                     selection.Object = lm;
+                ImGui.PopID();
             }
             else
             {
@@ -324,14 +326,16 @@ public sealed class MapOverviewWindow
 
         void addButton(string id, Action<double, double> menu)
         {
-            if (ImGui.Button($"+##{id}"))
-                ImGui.OpenPopup($"AddObject_{id}");
+            ImGui.PushID(id);
+            if (ImGui.Button("+"))
+                ImGui.OpenPopup("AddObject");
 
-            if (ImGui.BeginPopup($"AddObject_{id}"))
+            if (ImGui.BeginPopup("AddObject"))
             {
                 menu(l.Desc.CameraBounds.X + l.Desc.CameraBounds.W / 2, l.Desc.CameraBounds.Y + l.Desc.CameraBounds.H / 2);
                 ImGui.EndPopup();
             }
+            ImGui.PopID();
         }
 
         ImGuiExt.HeaderWithWidget("Assets##overview", () =>
@@ -407,13 +411,14 @@ public sealed class MapOverviewWindow
             if (l.Desc.TeamScoreboard is not null)
             {
                 TeamScoreboard ts = l.Desc.TeamScoreboard;
-                if (ImGui.Button($"x##{ts.GetHashCode()}"))
+                ImGui.PushID(ts.GetHashCode());
+                if (ImGui.Button("x"))
                 {
                     cmd.Add(new PropChangeCommand<TeamScoreboard?>((ts) => l.Desc.TeamScoreboard = ts, l.Desc.TeamScoreboard, null), false);
                     _propChanged |= true;
                 }
                 ImGui.SameLine();
-                if (ImGui.Selectable($"{ts.GetType().Name} {GetExtraObjectInfo(ts)}###selectable{ts.GetHashCode()}", selection.Object == ts))
+                if (ImGui.Selectable($"{ts.GetType().Name} {GetExtraObjectInfo(ts)}###select", selection.Object == ts))
                     selection.Object = ts;
             }
             else
@@ -449,9 +454,11 @@ public sealed class MapOverviewWindow
         for (int i = 0; i < values.Length; i++)
         {
             object? o = values[i];
+            ImGui.PushID(o.GetHashCode());
+
             if (removable)
             {
-                if (ImGui.Button($"x##{o.GetHashCode()}"))
+                if (ImGui.Button("x"))
                 {
                     T[] result = WmeUtils.RemoveAt(values, i);
                     cmd.Add(new ArrayRemoveCommand<T>(changeCommand, values, result, values[i]), false);
@@ -463,14 +470,14 @@ public sealed class MapOverviewWindow
             if (movable)
             {
                 // couldn't get unicode char to work
-                if (ImGuiExt.ButtonDisabledIf(i == 0, $"^##{o.GetHashCode()}"))
+                if (ImGuiExt.ButtonDisabledIf(i == 0, "^"))
                 {
                     T[] result = WmeUtils.MoveUp(values, i);
                     cmd.Add(new PropChangeCommand<T[]>(changeCommand, values, result), false);
                     _propChanged |= true;
                 }
                 ImGui.SameLine();
-                if (ImGuiExt.ButtonDisabledIf(i == values.Length - 1, $"v##{o.GetHashCode()}"))
+                if (ImGuiExt.ButtonDisabledIf(i == values.Length - 1, "v"))
                 {
                     T[] result = WmeUtils.MoveDown(values, i);
                     cmd.Add(new PropChangeCommand<T[]>(changeCommand, values, result), false);
@@ -479,7 +486,7 @@ public sealed class MapOverviewWindow
                 ImGui.SameLine();
             }
 
-            if (ImGui.Selectable($"{o.GetType().Name} {GetExtraObjectInfo(o)}###selectable{o.GetHashCode()}", selection.Object == o))
+            if (ImGui.Selectable($"{o.GetType().Name} {GetExtraObjectInfo(o)}###select", selection.Object == o))
                 selection.Object = o;
         }
     }
@@ -528,15 +535,15 @@ public sealed class MapOverviewWindow
         for (int i = 0; i < order.Length; i++)
         {
             TeamColorEnum c = order[i];
-
-            if (ImGuiExt.ButtonDisabledIf(i == 0, $"^##{c}"))
+            ImGui.PushID(c.ToString());
+            if (ImGuiExt.ButtonDisabledIf(i == 0, "^"))
             {
                 TeamColorEnum[] result = WmeUtils.MoveUp(order, i);
                 cmd.Add(new PropChangeCommand<TeamColorEnum[]>(setOrder, order, result), false);
                 _propChanged |= true;
             }
             ImGui.SameLine();
-            if (ImGuiExt.ButtonDisabledIf(i == order.Length - 1, $"v##{c}"))
+            if (ImGuiExt.ButtonDisabledIf(i == order.Length - 1, "v"))
             {
                 TeamColorEnum[] result = WmeUtils.MoveDown(order, i);
                 cmd.Add(new PropChangeCommand<TeamColorEnum[]>(setOrder, order, result), false);

@@ -106,8 +106,9 @@ public static partial class ImGuiExt
         for (int i = 0; i < values.Length; ++i)
         {
             T value = values[i];
+            ImGui.PushID(value.GetHashCode());
             changed |= edit(i);
-            if (ButtonDisabledIf(!allowRemove, $"x##{i}{value.GetHashCode()}"))
+            if (ButtonDisabledIf(!allowRemove, "x"))
             {
                 T[] result = WmeUtils.RemoveAt(values, i);
                 commands.Add((new ArrayRemoveCommand<T>(changeCommand, values, result, value), false));
@@ -116,20 +117,21 @@ public static partial class ImGuiExt
             if (allowMove)
             {
                 ImGui.SameLine();
-                if (ButtonDisabledIf(i == 0, $"^##{i}{value.GetHashCode()}"))
+                if (ButtonDisabledIf(i == 0, "^"))
                 {
                     T[] result = WmeUtils.MoveUp(values, i);
                     commands.Add((new PropChangeCommand<T[]>(changeCommand, values, result), false));
                     changed = true;
                 }
                 ImGui.SameLine();
-                if (ButtonDisabledIf(i == values.Length - 1, $"v##{i}{value.GetHashCode()}"))
+                if (ButtonDisabledIf(i == values.Length - 1, "v"))
                 {
                     T[] result = WmeUtils.MoveDown(values, i);
                     commands.Add((new PropChangeCommand<T[]>(changeCommand, values, result), false));
                     changed = true;
                 }
             }
+            ImGui.PopID();
         }
         EndStyledChild();
         Maybe<T> maybeNewValue = create();

@@ -15,11 +15,11 @@ public partial class PropertiesWindow
 
         bool propChanged = false;
         propChanged |= WmeUtils.ObjectChangeType(v, ld, cmd, ShowChangeVolumeTypeMenu);
-        propChanged |= ImGuiExt.DragIntHistory($"X##props{v.GetHashCode()}", v.X, val => v.X = val, cmd);
-        propChanged |= ImGuiExt.DragIntHistory($"Y##props{v.GetHashCode()}", v.Y, val => v.Y = val, cmd);
-        propChanged |= ImGuiExt.DragIntHistory($"W##props{v.GetHashCode()}", v.W, val => v.W = val, cmd, minValue: 1);
-        propChanged |= ImGuiExt.DragIntHistory($"H##props{v.GetHashCode()}", v.H, val => v.H = val, cmd, minValue: 1);
-        uint newTeam = uint.Parse(ImGuiExt.StringCombo($"Team##props{v.GetHashCode()}", v.Team.ToString(), ["0", "1", "2", "3", "4", "5"]));
+        propChanged |= ImGuiExt.DragIntHistory("X", v.X, val => v.X = val, cmd);
+        propChanged |= ImGuiExt.DragIntHistory("Y", v.Y, val => v.Y = val, cmd);
+        propChanged |= ImGuiExt.DragIntHistory("W", v.W, val => v.W = val, cmd, minValue: 1);
+        propChanged |= ImGuiExt.DragIntHistory("H", v.H, val => v.H = val, cmd, minValue: 1);
+        uint newTeam = uint.Parse(ImGuiExt.StringCombo("Team", v.Team.ToString(), ["0", "1", "2", "3", "4", "5"]));
         if (v.Team != newTeam)
         {
             cmd.Add(new PropChangeCommand<uint>(val => v.Team = val, v.Team, newTeam));

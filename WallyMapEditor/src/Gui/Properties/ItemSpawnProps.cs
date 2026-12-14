@@ -26,10 +26,10 @@ public partial class PropertiesWindow
         bool propChanged = false;
 
         propChanged |= WmeUtils.ObjectChangeType(i, ld, cmd, ShowChangeItemTypeMenu);
-        propChanged |= ImGuiExt.DragDoubleHistory($"X##props{i.GetHashCode()}", i.X, val => i.X = val, cmd);
-        propChanged |= ImGuiExt.DragDoubleHistory($"Y##props{i.GetHashCode()}", i.Y, val => i.Y = val, cmd);
-        propChanged |= ImGuiExt.DragDoubleHistory($"W##props{i.GetHashCode()}", i.W, val => i.W = val, cmd);
-        propChanged |= ImGuiExt.DragDoubleHistory($"H##props{i.GetHashCode()}", i.H, val => i.H = val, cmd);
+        propChanged |= ImGuiExt.DragDoubleHistory("X", i.X, val => i.X = val, cmd);
+        propChanged |= ImGuiExt.DragDoubleHistory("Y", i.Y, val => i.Y = val, cmd);
+        propChanged |= ImGuiExt.DragDoubleHistory("W", i.W, val => i.W = val, cmd);
+        propChanged |= ImGuiExt.DragDoubleHistory("H", i.H, val => i.H = val, cmd);
         return propChanged;
     }
 

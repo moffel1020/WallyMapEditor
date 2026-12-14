@@ -208,9 +208,10 @@ If you just want to play with mods in game, use the menu under Mods > Load mods"
         bool canLoadFromSwz = true
     )
     {
+        ImGui.PushID(sectionName);
         if (path is not null)
         {
-            if (ImGui.Button($"x##{sectionName}_frompath")) setPath(null);
+            if (ImGui.Button("x")) setPath(null);
             ImGui.SameLine();
             ImGui.Text($"{sectionName} is loaded from a file");
             ImGui.Text(path);
@@ -222,13 +223,13 @@ If you just want to play with mods in game, use the menu under Mods > Load mods"
 
         if (prefsPath is not null)
         {
-            if (ImGui.Button($"import from saved path##{sectionName}"))
+            if (ImGui.Button("import from saved path"))
                 setPath(prefsPath);
             ImGui.SameLine();
             ImGui.Text(prefsPath);
         }
 
-        if (ImGui.Button($"Select file##{sectionName}"))
+        if (ImGui.Button("Select file"))
         {
             Task.Run(() =>
             {
@@ -237,6 +238,7 @@ If you just want to play with mods in game, use the menu under Mods > Load mods"
                     setPath(result.Path);
             });
         }
+        ImGui.PopID();
     }
 
     private void ShowLevelDescImportSection()

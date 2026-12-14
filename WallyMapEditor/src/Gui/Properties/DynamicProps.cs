@@ -34,13 +34,13 @@ public partial class PropertiesWindow
                 bool changed = false;
                 if (index >= ad.Children.Length) return false;
                 T child = ad.Children[index];
-                if (ImGui.TreeNode($"{child.GetType().Name} {MapOverviewWindow.GetExtraObjectInfo(child)}###dynamicChild{child.GetHashCode()}"))
+                if (ImGui.TreeNode($"{child.GetType().Name} {MapOverviewWindow.GetExtraObjectInfo(child)}###props"))
                 {
                     changed |= ShowProperties(child, level, data);
                     ImGui.TreePop();
                 }
 
-                if (ImGui.Button($"Select##dyncol{child.GetHashCode()}"))
+                if (ImGui.Button($"Select##select"))
                     selection.Object = child;
                 ImGui.SameLine();
 

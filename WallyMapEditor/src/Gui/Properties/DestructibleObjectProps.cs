@@ -44,58 +44,61 @@ partial class PropertiesWindow
             else
             {
                 ImGui.SameLine();
-                if (ImGui.Button("Add##destroypower"))
+                if (ImGui.Button("Add"))
                 {
                     dob.DestroyPower = "ProxMineTriggeredExplode";
                     propChanged = true;
                 }
             }
+            ImGui.PopID();
         }
 
         ImGui.Separator();
+        ImGui.PushID("collisions");
         if (ImGui.CollapsingHeader("Collisions"))
         {
-            propChanged |= ImGuiExt.EditArrayHistory("##cols", dob.Collisions, val => dob.Collisions = val,
+            propChanged |= ImGuiExt.EditArrayHistory("", dob.Collisions, val => dob.Collisions = val,
             () => CreateCollisionChild(dob, "Add new collision"),
             index =>
             {
                 bool changed = false;
                 if (index >= dob.Collisions.Length) return false;
                 AbstractCollision child = dob.Collisions[index];
-                if (ImGui.TreeNode($"{child.GetType().Name} {MapOverviewWindow.GetExtraObjectInfo(child)}###dobcol{child.GetHashCode()}"))
+                if (ImGui.TreeNode($"{child.GetType().Name} {MapOverviewWindow.GetExtraObjectInfo(child)}###props"))
                 {
                     changed |= ShowProperties(child, level, data);
                     ImGui.TreePop();
                 }
 
-                if (ImGui.Button($"Select##dyncol{child.GetHashCode()}"))
+                if (ImGui.Button($"Select##select"))
                     selection.Object = child;
                 ImGui.SameLine();
 
                 return changed;
             }, cmd);
         }
+        ImGui.PopID();
 
-        ImGui.PushID("assets");
         ImGui.Separator();
+        ImGui.PushID("assets");
         if (ImGui.CollapsingHeader("Base Assets"))
         {
             ImGui.PushID("base");
-            propChanged |= AssetChildList(dob, dob.Assets, val => dob.Assets = val, level, data);
+            propChanged |= AssetChildList(dob, dob.AssetChildren, val => dob.AssetChildren = val, DestructibleObjectChildTypeEnum.BASE, level, data);
             ImGui.PopID();
         }
         ImGui.Separator();
         if (ImGui.CollapsingHeader("Hurt Assets"))
         {
             ImGui.PushID("hurt");
-            propChanged |= AssetChildList(dob, dob.HurtAssets, val => dob.HurtAssets = val, level, data);
+            propChanged |= AssetChildList(dob, dob.AssetChildren, val => dob.AssetChildren = val, DestructibleObjectChildTypeEnum.HURT, level, data);
             ImGui.PopID();
         }
         ImGui.Separator();
         if (ImGui.CollapsingHeader("Trim Assets"))
         {
             ImGui.PushID("trim");
-            propChanged |= AssetChildList(dob, dob.TrimAssets, val => dob.TrimAssets = val, level, data);
+            propChanged |= AssetChildList(dob, dob.AssetChildren, val => dob.AssetChildren = val, DestructibleObjectChildTypeEnum.TRIM, level, data);
             ImGui.PopID();
         }
         ImGui.PopID();

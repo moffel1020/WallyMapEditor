@@ -80,9 +80,11 @@ public sealed class ModLoaderWindow(PathPreferences prefs)
         List<ModFile> toRemove = [];
         foreach (ModFile mod in _modFiles)
         {
+            ImGui.PushID(mod.GetHashCode());
             if (ImGui.Button("x")) toRemove.Add(mod);
             ImGui.SameLine();
             DisplayModInfo(mod);
+            ImGui.PopID();
         }
 
         foreach (ModFile mod in toRemove)
@@ -100,13 +102,13 @@ public sealed class ModLoaderWindow(PathPreferences prefs)
             ImGui.Text($"Mod Version: {header.ModVersionInfo}");
             ImGui.Text($"Game Version: {header.GameVersionInfo}");
             ImGui.TextWrapped($"Description:\n{header.ModDescription}");
-            if (ImGui.TreeNode($"Maps ({mod.LevelDescs.Length})##{mod.GetHashCode()}"))
+            if (ImGui.TreeNode($"Maps ({mod.LevelDescs.Length})###maps"))
             {
                 foreach (LevelToPlaylistLinkObject link in mod.LevelToPlaylistLinks)
                     ImGui.Text(link.LevelName);
                 ImGui.TreePop();
             }
-            if (ImGui.TreeNode($"Extra files ({mod.ExtraFiles.Length})##{mod.GetHashCode()}"))
+            if (ImGui.TreeNode($"Extra files ({mod.ExtraFiles.Length})###files"))
             {
                 foreach (ExtraFileObject extraFile in mod.ExtraFiles)
                     ImGui.Text(extraFile.FullPath);

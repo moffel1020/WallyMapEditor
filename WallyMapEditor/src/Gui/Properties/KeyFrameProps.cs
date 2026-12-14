@@ -50,7 +50,7 @@ public partial class PropertiesWindow
     {
         bool propChanged = false;
         AbstractKeyFrame key = frames[index];
-        if (key is KeyFrame keyFrame && ImGui.TreeNode($"KeyFrame {MapOverviewWindow.GetExtraObjectInfo(key)}###akf{key.GetHashCode()}"))
+        if (key is KeyFrame keyFrame && ImGui.TreeNode($"KeyFrame {MapOverviewWindow.GetExtraObjectInfo(key)}###props"))
         {
             int minFrameNum = 0;
             int maxFrameNum = int.MaxValue;
@@ -60,7 +60,7 @@ public partial class PropertiesWindow
             propChanged |= ShowKeyFrameProps(keyFrame, level, minFrameNum, maxFrameNum);
             ImGui.TreePop();
         }
-        else if (key is Phase phase && ImGui.TreeNode($"Phase {MapOverviewWindow.GetExtraObjectInfo(key)}###akf{key.GetHashCode()}"))
+        else if (key is Phase phase && ImGui.TreeNode($"Phase {MapOverviewWindow.GetExtraObjectInfo(key)}###props"))
         {
             int minStartFrame = 0;
             int maxFrameNum = int.MaxValue;
@@ -70,7 +70,6 @@ public partial class PropertiesWindow
             propChanged |= ShowPhaseProps(phase, level, minStartFrame, maxFrameNum);
             ImGui.TreePop();
         }
-
         return propChanged;
     }
 

@@ -208,11 +208,13 @@ public sealed class ModCreatorWindow(PathPreferences prefs)
         ImGuiExt.BeginStyledChild("files");
         foreach (ModLevel ml in _levels)
         {
-            if (ImGui.Button($"x##{ml.GetHashCode()}")) toRemove.Add(ml);
+            ImGui.PushID(ml.GetHashCode());
+
+            if (ImGui.Button("x")) toRemove.Add(ml);
             ImGui.SameLine();
 
             Level l = ml.Level;
-            if (ImGui.TreeNode($"{l.Desc.LevelName}###{l.GetHashCode()}"))
+            if (ImGui.TreeNode($"{l.Desc.LevelName}###level"))
             {
                 LevelFileList files = ml.Files;
                 string? thumbnail = files.Thumbnail;
@@ -234,6 +236,8 @@ public sealed class ModCreatorWindow(PathPreferences prefs)
                 }
                 ImGui.TreePop();
             }
+
+            ImGui.PopID();
         }
         ImGuiExt.EndStyledChild();
 

@@ -52,13 +52,13 @@ partial class PropertiesWindow
                     ImGui.Separator();
                 AbstractAsset child = p.AssetChildren![index];
                 bool changed = false;
-                if (ImGui.TreeNode($"{child.GetType().Name}###{child.GetHashCode()}"))
+                if (ImGui.TreeNode($"{child.GetType().Name}###props"))
                 {
                     changed |= ShowProperties(child, level, data);
                     ImGui.TreePop();
                 }
 
-                if (ImGui.Button($"Select##platchild{child.GetHashCode()}"))
+                if (ImGui.Button($"Select##select"))
                     selection.Object = child;
                 ImGui.SameLine();
 
