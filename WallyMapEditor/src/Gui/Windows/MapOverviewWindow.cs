@@ -349,13 +349,12 @@ public sealed class MapOverviewWindow
             if (l.Desc.LevelAnimations.Length > 0) ImGui.Separator();
             ShowSelectableList(l.Desc.LevelAnimations, selection, val => l.Desc.LevelAnimations = val, cmd, movable: true);
         },
-        () => addButton("asset", (x, y) => AddObjectPopup.AddMovingPlatformMenuHistory(x, y, l, selection, cmd)));
+        () => addButton("asset", (x, y) => AddObjectPopup.AddAssetMenu2History(x, y, l, selection, cmd)));
 
         ImGuiExt.HeaderWithWidget("Collisions##overview", () =>
         {
             ShowSelectableList(l.Desc.Collisions, selection, val => l.Desc.Collisions = val, cmd);
             ShowSelectableList(l.Desc.DynamicCollisions, selection, val => l.Desc.DynamicCollisions = val, cmd);
-            ShowSelectableList(l.Desc.DestructibleObjects, selection, val => l.Desc.DestructibleObjects = val, cmd);
         },
         () => addButton("collision", (x, y) => AddObjectPopup.AddDynamicCollisionMenuHistory(x, y, l, selection, cmd)));
 
@@ -488,7 +487,6 @@ public sealed class MapOverviewWindow
     public static string GetExtraObjectInfo(object o) => o switch
     {
         Background b => $"({b.AssetName})",
-        Platform p => $"({p.InstanceName})",
         AnimatedBackground ab => $"({ab.Gfx.AnimClass})",
         Gfx g => $"({g.AnimClass})",
         CustomArt ca => $"({ca.Name})",
@@ -500,7 +498,9 @@ public sealed class MapOverviewWindow
         AbstractItemSpawn i => $"({i.X:0.###}, {i.Y:0.###}, {i.W:0.###}, {i.H:0.###})",
         AbstractCollision c => $"({c.X1:0.###}, {c.Y1:0.###}, {c.X2:0.###}, {c.Y2:0.###})",
         AbstractVolume v => $"(team {v.Team}, {v.X:0.###}, {v.Y:0.###}, {v.W:0.###}, {v.H:0.###})",
-        AbstractAsset a => $"({a.AssetName ?? $"{a.X:0.###}, {a.Y:0.###}"})",
+        Platform p => $"({p.InstanceName})",
+        AbstractAssetWithAssetName aa when aa.AssetName is not null => $"({aa.AssetName})",
+        AbstractAsset a => $"({a.X:0.###}, {a.Y:0.###})",
         NavNode n => $"({NavNode.NavIDToString(n.NavID, n.Type)})",
 
         LevelSound ls => $"({ls.SoundEventName})",

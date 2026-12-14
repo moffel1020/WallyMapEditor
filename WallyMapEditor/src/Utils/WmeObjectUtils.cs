@@ -66,7 +66,6 @@ public static partial class WmeUtils
             LevelSound => ld.LevelSounds,
             AbstractCollision c => c.Parent?.Children ?? ld.Collisions,
             DynamicCollision => ld.DynamicCollisions,
-            DestructibleObject => ld.DestructibleObjects,
             AbstractItemSpawn i => i.Parent?.Children ?? ld.ItemSpawns,
             DynamicItemSpawn => ld.DynamicItemSpawns,
             NavNode n => n.Parent?.Children ?? ld.NavNodes,
@@ -161,14 +160,6 @@ public static partial class WmeUtils
             DynamicCollision[] arr = Unsafe.As<DynamicCollision[]>(newArray);
 
             ld.DynamicCollisions = arr;
-            return true;
-        }
-        else if (obj is DestructibleObject)
-        {
-            ThrowIfBad<DestructibleObject>(newArray);
-            DestructibleObject[] arr = Unsafe.As<DestructibleObject[]>(newArray);
-
-            ld.DestructibleObjects = arr;
             return true;
         }
         else if (obj is AbstractItemSpawn i)

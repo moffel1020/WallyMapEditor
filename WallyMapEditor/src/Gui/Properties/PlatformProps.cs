@@ -27,14 +27,14 @@ partial class PropertiesWindow
             propChanged |= ImGuiExt.GenericStringComboHistory("PlatformAssetSwap", p.PlatformAssetSwap, val => p.PlatformAssetSwap = val,
             s => s switch
             {
-                "simple" or "animated" => s,
+                Platform.SIMPLE_ASSET_SWAP or Platform.ANIMTED_ASSET_SWAP => s,
                 _ => "always",
             },
             s => s switch
             {
-                "simple" or "animated" => s,
+                Platform.SIMPLE_ASSET_SWAP or Platform.ANIMTED_ASSET_SWAP => s,
                 _ => null,
-            }, [null, "simple", "animated"], cmd);
+            }, [null, Platform.SIMPLE_ASSET_SWAP, Platform.ANIMTED_ASSET_SWAP], cmd);
             ImGuiExt.HintTooltip(Strings.UI_PLATFORM_ASSET_SWAP_TOOLTIP);
         }
 

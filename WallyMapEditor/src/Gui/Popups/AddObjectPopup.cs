@@ -33,9 +33,15 @@ public static class AddObjectPopup
         if (ImGui.BeginMenu("Collisions")) { AddDynamicCollisionMenuHistory(posX, posY, l, selection, cmd); ImGui.EndMenu(); }
         if (ImGui.BeginMenu("ItemSpawns")) { AddDynamicItemSpawnMenuHistory(posX, posY, l, selection, cmd); ImGui.EndMenu(); }
         if (ImGui.BeginMenu("Respawns")) { AddDynamicRespawnMenuHistory(posX, posY, l, selection, cmd); ImGui.EndMenu(); }
-        if (ImGui.BeginMenu("Platforms")) { AddMovingPlatformMenuHistory(posX, posY, l, selection, cmd); ImGui.EndMenu(); }
+        if (ImGui.BeginMenu("Platforms")) { AddAssetMenu2History(posX, posY, l, selection, cmd); ImGui.EndMenu(); }
         if (ImGui.BeginMenu("NavNodes")) { AddDynamicNavNodeMenuHistory(posX, posY, l, selection, cmd); ImGui.EndMenu(); }
         if (ImGui.BeginMenu("Volumes")) { AddVolumeMenuHistory(posX, posY, l, selection, cmd); ImGui.EndMenu(); }
+        if (ImGui.MenuItem(nameof(DestructibleObject)))
+        {
+            DestructibleObject dob = PropertiesWindow.DefaultDestructibleObject(posX, posY);
+            cmd.Add(new ArrayAddCommand<AbstractAsset>(val => l.Desc.Assets = val, l.Desc.Assets, dob), false);
+            selection.Object = dob;
+        }
 
         ImGui.EndPopup();
     }
@@ -88,8 +94,8 @@ public static class AddObjectPopup
     public static Maybe<AbstractAsset> AddAssetMenu(double posX, double posY, bool allowAsset = false, bool allowForegroundAsset = false)
     {
         Maybe<AbstractAsset> result = new();
-        if (allowAsset && ImGui.MenuItem("Asset")) result = PropertiesWindow.DefaultAsset(posX, posY);
-        if (allowForegroundAsset && ImGui.MenuItem("ForegroundAsset")) result = PropertiesWindow.DefaultForegroundAsset(posX, posY);
+        if (allowAsset && ImGui.MenuItem(nameof(Asset))) result = PropertiesWindow.DefaultAsset(posX, posY);
+        if (allowForegroundAsset && ImGui.MenuItem(nameof(ForegroundAsset))) result = PropertiesWindow.DefaultForegroundAsset(posX, posY);
         if (ImGui.MenuItem("Platform with AssetName")) result = PropertiesWindow.DefaultPlatformWithAssetName(posX, posY);
         if (ImGui.MenuItem("Platform without AssetName")) result = PropertiesWindow.DefaultPlatformWithoutAssetName(posX, posY);
         return result;
@@ -98,9 +104,9 @@ public static class AddObjectPopup
     public static Maybe<AbstractVolume> AddVolumeMenu(double x, double y)
     {
         Maybe<AbstractVolume> result = new();
-        if (ImGui.MenuItem("Goal")) result = PropertiesWindow.DefaultVolume<Goal>((int)x, (int)y, 100, 100);
+        if (ImGui.MenuItem(nameof(Goal))) result = PropertiesWindow.DefaultVolume<Goal>((int)x, (int)y, 100, 100);
         if (ImGui.MenuItem("Volume (plain)")) result = PropertiesWindow.DefaultVolume<Volume>((int)x, (int)y, 100, 100);
-        if (ImGui.MenuItem("NoDodgeZone")) result = PropertiesWindow.DefaultVolume<NoDodgeZone>((int)x, (int)y, 100, 100);
+        if (ImGui.MenuItem(nameof(NoDodgeZone))) result = PropertiesWindow.DefaultVolume<NoDodgeZone>((int)x, (int)y, 100, 100);
         return result;
     }
 
@@ -124,33 +130,6 @@ public static class AddObjectPopup
         }
     }
 
-    private static void AddObjectWithDynamicAndDestructibleMenuHistory<N, D>(double posX, double posY, string dynName, Func<double, double, Maybe<N>> normalMenu, Action<N> normalCmdAdd, Action<D> dynamicCmdAdd, Action<DestructibleObject> dobCmdAdd, SelectionContext selection, CommandHistory cmd)
-        where D : AbstractDynamic<N>, new()
-        where N : ISerializable, IDrawable
-    {
-        Maybe<N> maybeItem = normalMenu(posX, posY);
-        if (maybeItem.TryGetValue(out N? item))
-        {
-            normalCmdAdd(item);
-            cmd.SetAllowMerge(false);
-            selection.Object = item;
-        }
-        if (ImGui.MenuItem(dynName))
-        {
-            D dynamic = new() { X = posX, Y = posY, Children = [], PlatID = "0" };
-            dynamicCmdAdd(dynamic);
-            cmd.SetAllowMerge(false);
-            selection.Object = dynamic;
-        }
-        if (ImGui.MenuItem(nameof(DestructibleObject)))
-        {
-            DestructibleObject dob = PropertiesWindow.DefaultDestructibleObject(posX, posY);
-            dobCmdAdd(dob);
-            cmd.SetAllowMerge(false);
-            selection.Object = dob;
-        }
-    }
-
     private static void AddObjectMenuHistory<N>(double posX, double posY, Func<double, double, Maybe<N>> menu, Action<N> cmdAdd, SelectionContext selection, CommandHistory cmd)
         where N : ISerializable
     {
@@ -164,30 +143,28 @@ public static class AddObjectPopup
     }
 
     public static void AddDynamicItemSpawnMenuHistory(double posX, double posY, Level l, SelectionContext selection, CommandHistory cmd) =>
-        AddObjectWithDynamicMenuHistory<AbstractItemSpawn, DynamicItemSpawn>(posX, posY, "DynamicItemSpawn", AddItemSpawnMenu,
+        AddObjectWithDynamicMenuHistory<AbstractItemSpawn, DynamicItemSpawn>(posX, posY, nameof(DynamicItemSpawn), AddItemSpawnMenu,
             newVal => cmd.Add(new ArrayAddCommand<AbstractItemSpawn>(val => l.Desc.ItemSpawns = val, l.Desc.ItemSpawns, newVal)),
             newVal => cmd.Add(new ArrayAddCommand<DynamicItemSpawn>(val => l.Desc.DynamicItemSpawns = val, l.Desc.DynamicItemSpawns, newVal)),
             selection, cmd);
 
     public static void AddDynamicRespawnMenuHistory(double posX, double posY, Level l, SelectionContext selection, CommandHistory cmd) =>
-        AddObjectWithDynamicMenuHistory<Respawn, DynamicRespawn>(posX, posY, "DynamicRespawn",
-            (x, y) => ImGui.MenuItem("Respawn") ? PropertiesWindow.DefaultRespawn(x, y) : Maybe<Respawn>.None,
+        AddObjectWithDynamicMenuHistory<Respawn, DynamicRespawn>(posX, posY, nameof(DynamicRespawn),
+            (x, y) => ImGui.MenuItem(nameof(Respawn)) ? PropertiesWindow.DefaultRespawn(x, y) : Maybe<Respawn>.None,
             newVal => cmd.Add(new ArrayAddCommand<Respawn>(val => l.Desc.Respawns = val, l.Desc.Respawns, newVal)),
             newVal => cmd.Add(new ArrayAddCommand<DynamicRespawn>(val => l.Desc.DynamicRespawns = val, l.Desc.DynamicRespawns, newVal)),
             selection, cmd);
 
-    private static Maybe<AbstractCollision> AddCollisionMenu_(double posX, double posY) => AddCollisionMenu(posX, posY, posX + 100, posY);
-
-    public static void AddDynamicCollisionMenuHistory(double posX, double posY, Level l, SelectionContext selection, CommandHistory cmd) =>
-        AddObjectWithDynamicAndDestructibleMenuHistory<AbstractCollision, DynamicCollision>(posX, posY, "DynamicCollision", AddCollisionMenu_,
+    public static void AddDynamicCollisionMenuHistory(double x, double y, Level l, SelectionContext selection, CommandHistory cmd) =>
+        AddObjectWithDynamicMenuHistory<AbstractCollision, DynamicCollision>(x, y, nameof(DynamicCollision),
+            (x, y) => AddCollisionMenu(x, y, x + 100, y),
             newVal => cmd.Add(new ArrayAddCommand<AbstractCollision>(val => l.Desc.Collisions = val, l.Desc.Collisions, newVal)),
             newVal => cmd.Add(new ArrayAddCommand<DynamicCollision>(val => l.Desc.DynamicCollisions = val, l.Desc.DynamicCollisions, newVal)),
-            newVal => cmd.Add(new ArrayAddCommand<DestructibleObject>(val => l.Desc.DestructibleObjects = val, l.Desc.DestructibleObjects, newVal)),
             selection, cmd);
 
     public static void AddDynamicNavNodeMenuHistory(double posX, double posY, Level l, SelectionContext selection, CommandHistory cmd) =>
-        AddObjectWithDynamicMenuHistory<NavNode, DynamicNavNode>(posX, posY, "DynamicNavNode",
-            (x, y) => ImGui.MenuItem("NavNode") ? PropertiesWindow.DefaultNavNode(x, y, l.Desc) : Maybe<NavNode>.None,
+        AddObjectWithDynamicMenuHistory<NavNode, DynamicNavNode>(posX, posY, nameof(DynamicNavNode),
+            (x, y) => ImGui.MenuItem(nameof(NavNode)) ? PropertiesWindow.DefaultNavNode(x, y, l.Desc) : Maybe<NavNode>.None,
             newVal => cmd.Add(new ArrayAddCommand<NavNode>(val => l.Desc.NavNodes = val, l.Desc.NavNodes, newVal)),
             newVal => cmd.Add(new ArrayAddCommand<DynamicNavNode>(val => l.Desc.DynamicNavNodes = val, l.Desc.DynamicNavNodes, newVal)),
             selection, cmd);
@@ -204,10 +181,10 @@ public static class AddObjectPopup
         selection.Object = wave;
     }
 
-    public static void AddMovingPlatformMenuHistory(double posX, double posY, Level l, SelectionContext selection, CommandHistory cmd)
+    public static void AddAssetMenu2History(double posX, double posY, Level l, SelectionContext selection, CommandHistory cmd)
     {
         Maybe<AbstractAsset> maybeAsset = AddAssetMenu(posX, posY, allowAsset: false, allowForegroundAsset: true);
-        if (ImGui.MenuItem("MovingPlatform"))
+        if (ImGui.MenuItem(nameof(MovingPlatform)))
         {
             maybeAsset = new MovingPlatform()
             {
@@ -215,15 +192,16 @@ public static class AddObjectPopup
                 X = posX,
                 Y = posY,
                 Assets = [],
-                ScaleX = 1,
-                ScaleY = 1,
                 Animation = new()
                 {
                     NumFrames = 1,
                     KeyFrames = [new KeyFrame() { X = 0, Y = 0, FrameNum = 1 }],
-                    EasePower = 2,
                 },
             };
+        }
+        if (ImGui.MenuItem(nameof(DestructibleObject)))
+        {
+            maybeAsset = PropertiesWindow.DefaultDestructibleObject(posX, posY);
         }
 
         if (maybeAsset.TryGetValue(out AbstractAsset? asset))

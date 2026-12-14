@@ -423,7 +423,7 @@ public sealed class ExportWindow(PathPreferences prefs, BackupsList backups)
 
             static IEnumerable<string> checkAsset(AbstractAsset asset, string assetDirPath, string brawlPath)
             {
-                string? assetName = asset.AssetName;
+                string? assetName = asset is AbstractAssetWithAssetName a ? a.AssetName : null;
                 if (assetName is not null)
                 {
                     string assetNamePath = Path.Combine(assetDirPath, assetName);
@@ -450,20 +450,18 @@ public sealed class ExportWindow(PathPreferences prefs, BackupsList backups)
                             yield return warning;
                     }
                 }
-            }
-
-            // destructible objects
-            foreach (DestructibleObject dob in l.Desc.DestructibleObjects)
-            {
-                foreach (AbstractAsset child in dob.Assets)
-                    foreach (string warning in checkAsset(child, assetDirPath, brawlPath))
-                        yield return warning;
-                foreach (AbstractAsset child in dob.HurtAssets)
-                    foreach (string warning in checkAsset(child, assetDirPath, brawlPath))
-                        yield return warning;
-                foreach (AbstractAsset child in dob.TrimAssets)
-                    foreach (string warning in checkAsset(child, assetDirPath, brawlPath))
-                        yield return warning;
+                else if (asset is DestructibleObject dob)
+                {
+                    foreach (AbstractAsset child in dob.Assets)
+                        foreach (string warning in checkAsset(child, assetDirPath, brawlPath))
+                            yield return warning;
+                    foreach (AbstractAsset child in dob.HurtAssets)
+                        foreach (string warning in checkAsset(child, assetDirPath, brawlPath))
+                            yield return warning;
+                    foreach (AbstractAsset child in dob.TrimAssets)
+                        foreach (string warning in checkAsset(child, assetDirPath, brawlPath))
+                            yield return warning;
+                }
             }
         }
 

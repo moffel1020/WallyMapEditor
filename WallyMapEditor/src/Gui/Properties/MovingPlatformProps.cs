@@ -31,7 +31,7 @@ public partial class PropertiesWindow
         if (ImGui.CollapsingHeader("Animation"))
             propChanged |= ShowAnimationProps(mp.Animation, level);
         ImGui.Separator();
-        if (mp.AssetName is null && ImGui.CollapsingHeader("Children"))
+        if (ImGui.CollapsingHeader("Children"))
         {
             propChanged |= ImGuiExt.EditArrayHistory("", mp.Assets, val => mp.Assets = val,
             () => CreateNewMovingPlatformChild(mp),

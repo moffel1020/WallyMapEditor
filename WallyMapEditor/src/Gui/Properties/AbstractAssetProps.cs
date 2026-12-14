@@ -12,6 +12,14 @@ public sealed partial class PropertiesWindow
 {
     private static string? _assetErrorText;
 
+    public static bool ShowAssetProps(AbstractAsset a, EditorLevel level, PropertiesWindowData data) => a switch
+    {
+        MovingPlatform mp => ShowMovingPlatformProps(mp, level, data),
+        Platform p => ShowPlatformProps(p, level, data),
+        DestructibleObject dob => ShowDestructibleObjectProps(dob, level, data),
+        _ => ShowAbstractAssetProps(a, level, data),
+    };
+
     public static bool ShowAbstractAssetProps(AbstractAsset a, EditorLevel level, PropertiesWindowData data)
     {
         SelectionContext selection = level.Selection;
@@ -31,15 +39,15 @@ public sealed partial class PropertiesWindow
         RemoveButton(a, level);
         ImGui.Separator();
 
-        if (a.AssetName is not null)
+        if (a is AbstractAssetWithAssetName aa && aa.AssetName is not null)
         {
-            ImGui.Text("AssetName: " + a.AssetName);
+            ImGui.Text("AssetName: " + aa.AssetName);
 
             if (data.PathPrefs.BrawlhallaPath is not null)
             {
                 string assetDir = Path.Combine(data.PathPrefs.BrawlhallaPath, "mapArt", level.Level.Desc.AssetDir);
                 ImGui.SameLine();
-                ShowSelectAssetButton(a, level, data, assetDir);
+                ShowSelectAssetButton(aa, level, data, assetDir);
 
                 if (_assetErrorText is not null)
                 {
@@ -48,7 +56,7 @@ public sealed partial class PropertiesWindow
 
                 if (data.Loader is not null)
                 {
-                    Texture2DWrapper texture = data.Loader.LoadTextureFromPath(Path.Combine(assetDir, a.AssetName));
+                    Texture2DWrapper texture = data.Loader.LoadTextureFromPath(Path.Combine(assetDir, aa.AssetName));
                     if (texture.Texture.Id != 0)
                     {
                         rlImGui.ImageSize(texture.Texture, new Vector2(60.0f * texture.Width / texture.Height, 60));
@@ -56,11 +64,11 @@ public sealed partial class PropertiesWindow
 
                     if (ImGui.Button("Reset width/height"))
                     {
-                        if (data.Loader.TextureCache.Cache.TryGetValue(Path.Combine(assetDir, a.AssetName), out Texture2DWrapper? tex))
+                        if (data.Loader.TextureCache.Cache.TryGetValue(Path.Combine(assetDir, aa.AssetName), out Texture2DWrapper? tex))
                         {
                             cmd.Add(new PropChangeCommand<double, double>(
-                                (val1, val2) => (a.W, a.H) = (val1, val2),
-                                a.W!.Value, a.H!.Value,
+                                (val1, val2) => (aa.W, aa.H) = (val1, val2),
+                                aa.W!.Value, aa.H!.Value,
                                 tex.Width, tex.Height
                             ));
                         }
@@ -71,8 +79,8 @@ public sealed partial class PropertiesWindow
             propChanged |= ImGuiExt.DragDoubleHistory("Y", a.Y, val => a.Y = val, cmd);
             ImGui.Separator();
             // proper editing of W and H alongside ScaleX and ScaleY is messy. so just do this.
-            propChanged |= ImGuiExt.DragDoubleHistory("W", a.W ?? 0, val => a.W = val, cmd);
-            propChanged |= ImGuiExt.DragDoubleHistory("H", a.H ?? 0, val => a.H = val, cmd);
+            propChanged |= ImGuiExt.DragDoubleHistory("W", aa.W ?? 0, val => aa.W = val, cmd);
+            propChanged |= ImGuiExt.DragDoubleHistory("H", aa.H ?? 0, val => aa.H = val, cmd);
             ImGui.Separator();
             propChanged |= ImGuiExt.DragDoubleHistory("Rotation", a.Rotation, val => a.Rotation = BrawlhallaMath.SafeMod(val, 360.0), cmd, speed: 0.1f);
         }
@@ -89,7 +97,7 @@ public sealed partial class PropertiesWindow
         return propChanged;
     }
 
-    private static void ShowSelectAssetButton(AbstractAsset a, EditorLevel level, PropertiesWindowData data, string assetDir)
+    private static void ShowSelectAssetButton(AbstractAssetWithAssetName a, EditorLevel level, PropertiesWindowData data, string assetDir)
     {
         if (data.PathPrefs.BrawlhallaPath is null || !ImGui.Button("Select##AssetName")) return;
 

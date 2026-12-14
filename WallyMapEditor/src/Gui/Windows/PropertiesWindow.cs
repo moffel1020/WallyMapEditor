@@ -40,20 +40,17 @@ public sealed partial class PropertiesWindow
         Respawn r => ShowRespawnProps(r, level),
         Background b => ShowBackgroundProps(b, level, data),
         TeamScoreboard ts => ShowTeamScoreboardProps(ts, level),
-        Platform p => ShowPlatformProps(p, level, data),
+        AbstractAsset a => ShowAssetProps(a, level, data),
         AnimatedBackground ab => ShowAnimatedBackgroundProps(ab, level, data),
         Gfx gfx => ShowGfxProps(gfx, data),
         LevelAnim la => ShowLevelAnimProps(la, level),
         LevelAnimation la => ShowLevelAnimationProps(la, level),
-
-        MovingPlatform mp => ShowMovingPlatformProps(mp, level, data),
 
         CameraBounds cb => ShowCameraBoundsProps(cb, level),
         SpawnBotBounds sb => ShowSpawnBotBoundsProps(sb, level),
 
         AbstractCollision ac => ShowCollisionProps(ac, level, data),
         AbstractItemSpawn i => ShowItemSpawnProps(i, level),
-        AbstractAsset a => ShowAbstractAssetProps(a, level, data),
         AbstractVolume v => ShowAbstractVolumeProps(v, level),
         NavNode n => ShowNavNodeProps(n, level),
 
@@ -68,8 +65,6 @@ public sealed partial class PropertiesWindow
         DynamicItemSpawn di => ShowDynamicProps(di, level, data),
         DynamicRespawn dr => ShowDynamicProps(dr, level, data),
         DynamicNavNode dn => ShowDynamicProps(dn, level, data),
-
-        DestructibleObject dob => ShowDestructibleObjectProps(dob, level, data),
 
         _ => ShowUnimplementedProps()
     };

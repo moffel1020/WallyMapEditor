@@ -12,25 +12,11 @@ partial class PropertiesWindow
         SelectionContext selection = level.Selection;
         LevelDesc ld = level.Level.Desc;
 
-        bool propChanged = false;
-
-        ImGui.Separator();
-        RemoveButton(dob, level);
-        ImGui.Separator();
-
-        propChanged |= ImGuiExt.DragDoubleHistory("X", dob.X, val => dob.X = val, cmd);
-        propChanged |= ImGuiExt.DragDoubleHistory("Y", dob.Y, val => dob.Y = val, cmd);
-        // TODO: wait until it's in the game to see if we should support scaleX/scaleY/rotation
-        // ImGui.Separator();
-        // propChanged |= ImGuiExt.DragDoubleHistory("ScaleX", dob.ScaleX, val => dob.ScaleX = val, cmd, speed: 0.01f);
-        // propChanged |= ImGuiExt.DragDoubleHistory("ScaleY", dob.ScaleY, val => dob.ScaleY = val, cmd, speed: 0.01f);
-        // ImGui.Separator();
-        // propChanged |= ImGuiExt.DragDoubleHistory("Rotation", dob.Rotation, val => dob.Rotation = BrawlhallaMath.SafeMod(val, 360.0), cmd, speed: 0.1f);
-
+        bool propChanged = ShowAbstractAssetProps(dob, level, data);
         ImGui.Separator();
         propChanged |= ImGuiExt.DragDoubleHistory("HP", dob.HP, val => dob.HP = val, cmd, minValue: double.Epsilon);
-        propChanged |= ImGuiExt.DragDoubleHistory("ImpulseDamageMult", dob.ImpulseDamageMult, val => dob.ImpulseDamageMult = val, cmd);
-        propChanged |= ImGuiExt.DragDoubleHistory("HurtThreshold", dob.HurtThreshold, val => dob.HurtThreshold = val, cmd, maxValue: 0.000001);
+        propChanged |= ImGuiExt.DragDoubleHistory("ImpulseDamageMult", dob.ImpulseDamageMult, val => dob.ImpulseDamageMult = val, cmd, minValue: 0);
+        propChanged |= ImGuiExt.DragDoubleHistory("HurtThreshold", dob.HurtThreshold, val => dob.HurtThreshold = val, cmd, maxValue: dob.HP);
 
         if (data.PowerNames is null)
         {

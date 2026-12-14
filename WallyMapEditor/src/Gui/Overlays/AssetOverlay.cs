@@ -5,7 +5,7 @@ using WallyMapSpinzor2;
 
 namespace WallyMapEditor;
 
-public sealed class AssetOverlay(AbstractAsset asset) : IOverlay
+public sealed class AssetOverlay(AbstractAssetWithAssetName asset) : IOverlay
 {
     public DragCircle TopLeft { get; set; } = new(0, 0);
     public DragCircle TopRight { get; set; } = new(0, 0);
@@ -369,12 +369,7 @@ public sealed class AssetOverlay(AbstractAsset asset) : IOverlay
         null => WmsTransform.IDENTITY
     };
 
-    public static WmsTransform FullTransform(IAssetParent? a, RenderContext context) => a switch
-    {
-        AbstractAsset aa => FullTransform(aa, context),
-        DestructibleObject dob => dob.AssetTransform,
-        _ => WmsTransform.IDENTITY
-    };
+    public static WmsTransform FullTransform(IAssetParent? a, RenderContext context) => FullTransform(a as AbstractAsset, context);
 
     private static WmsTransform GetMovingPlatformTransform(MovingPlatform m, RenderContext context)
     {

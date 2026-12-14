@@ -39,7 +39,7 @@ public sealed class OverlayManager(EditorLevel level)
         MovingPlatform mp => new MovingPlatformOverlay(mp),
         AbstractItemSpawn i => new ItemSpawnOverlay(i),
         AbstractVolume v => new VolumeOverlay(v),
-        AbstractAsset a when a.AssetName is not null => new AssetOverlay(a),
+        AbstractAssetWithAssetName aa when aa.AssetName is not null => new AssetOverlay(aa),
         AbstractAsset a => new ParentAssetOverlay(a),
         NavNode n => new NavNodeOverlay(n),
         DynamicCollision dc => new AbstractDynamicOverlay<AbstractCollision>(dc),
@@ -47,7 +47,6 @@ public sealed class OverlayManager(EditorLevel level)
         DynamicRespawn dr => new AbstractDynamicOverlay<Respawn>(dr),
         DynamicNavNode dn => new AbstractDynamicOverlay<NavNode>(dn),
         CustomPath cp => new CustomPathOverlay(cp),
-        DestructibleObject dob => new DestructibleObjectOverlay(dob),
         _ => null
     };
 }

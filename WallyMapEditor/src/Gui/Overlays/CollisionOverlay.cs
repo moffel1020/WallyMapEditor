@@ -264,7 +264,7 @@ public class CollisionOverlay(AbstractCollision col) : IOverlay
         LevelDesc ld = level.Level.Desc;
         IEnumerable<(double, double)> otherPoints = ld.Collisions
             .Concat(ld.DynamicCollisions.SelectMany(dc => dc.Children))
-            .Concat(ld.DestructibleObjects.SelectMany(@do => @do.Collisions))
+            .Concat(ld.Assets.OfType<DestructibleObject>().SelectMany(@do => @do.Collisions))
             .Where(c => c != current) // don't snap to self
             .SelectMany(c => CollisionPointsAbsolute(c, data.Context));
 
