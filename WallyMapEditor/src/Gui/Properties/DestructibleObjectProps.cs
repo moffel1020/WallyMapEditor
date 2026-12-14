@@ -28,13 +28,14 @@ partial class PropertiesWindow
         {
             ImGui.Text($"DestroyPower: {dob.DestroyPower}");
             ImGui.SameLine();
+            ImGui.PushID("destroypower");
             if (dob.DestroyPower is not null)
             {
-                if (ImGui.Button("Edit##destroyPower"))
+                if (ImGui.Button("Edit"))
                     ImGui.OpenPopup(POWER_POPUP_NAME);
                 propChanged |= PowerEditPopup(data.PowerNames, dob.DestroyPower, val => dob.DestroyPower = val, cmd);
                 ImGui.SameLine();
-                if (ImGui.Button("Remove##destroypower"))
+                if (ImGui.Button("Remove"))
                 {
                     cmd.Add(new PropChangeCommand<string?>(val => dob.DestroyPower = val, dob.DestroyPower, null));
                     propChanged = true;
@@ -102,26 +103,26 @@ partial class PropertiesWindow
         return propChanged;
     }
 
-    private static bool AssetChildList(DestructibleObject dob, Asset[] assets, Action<Asset[]> setAssets, EditorLevel level, PropertiesWindowData data)
+    private static bool AssetChildList(DestructibleObject dob, DestructibleObject.AssetChild[] assets, Action<DestructibleObject.AssetChild[]> setAssets, DestructibleObjectChildTypeEnum type, EditorLevel level, PropertiesWindowData data)
     {
         CommandHistory cmd = level.CommandHistory;
         SelectionContext selection = level.Selection;
 
         return ImGuiExt.EditArrayHistory("", assets, setAssets,
-        () => CreateNewDestructibleObjectAssetChild(dob),
+        () => CreateNewDestructibleObjectAssetChild(dob, type),
         index =>
         {
             if (index != 0)
                 ImGui.Separator();
-            Asset child = assets[index];
+            DestructibleObject.AssetChild child = assets[index];
             bool changed = false;
-            if (ImGui.TreeNode($"{child.GetType().Name} {MapOverviewWindow.GetExtraObjectInfo(child)}###dobasset{child.GetHashCode()}"))
+            if (ImGui.TreeNode($"{child.GetType().Name} {MapOverviewWindow.GetExtraObjectInfo(child)}###props"))
             {
                 changed |= ShowProperties(child, level, data);
                 ImGui.TreePop();
             }
 
-            if (ImGui.Button($"Select##dobchild{child.GetHashCode()}"))
+            if (ImGui.Button($"Select##select"))
                 selection.Object = child;
             ImGui.SameLine();
 
@@ -129,12 +130,21 @@ partial class PropertiesWindow
         }, cmd);
     }
 
-    private static Maybe<Asset> CreateNewDestructibleObjectAssetChild(DestructibleObject parent)
+    private static Maybe<DestructibleObject.AssetChild> CreateNewDestructibleObjectAssetChild(DestructibleObject parent, DestructibleObjectChildTypeEnum type)
     {
-        Maybe<Asset> result = new();
+        Maybe<DestructibleObject.AssetChild> result = new();
         if (ImGui.Button("Add new asset"))
         {
-            result = DefaultAsset(parent.X, parent.Y);
+            Asset @base = DefaultAsset(parent.X, parent.Y);
+            result = new DestructibleObject.AssetChild()
+            {
+                AssetName = @base.AssetName,
+                X = @base.X,
+                Y = @base.Y,
+                W = @base.W,
+                H = @base.H,
+                Type = type,
+            };
             result.DoIfSome(a => a.Parent = parent);
         }
         return result;
@@ -162,14 +172,14 @@ partial class PropertiesWindow
                 // right
                 new HardCollision() { X1 = width / 2, X2 = width / 2, Y1 = -height / 2, Y2 = height / 2 },
             ],
-            Assets = [new() { AssetName = "../LostLabyrinth/Platform_Teros1.png", X = -width / 2, Y = -height / 2, W = width, H = height }],
-            HurtAssets = [new() { AssetName = "../LostLabyrinth/Platform_Teros4.png", X = -width / 2, Y = -height / 2, W = width, H = height }],
-            TrimAssets = [new() { AssetName = "../Batavia/BAT_Mist1.png", X = -width / 2, Y = -height / 2, W = width, H = height }],
+            AssetChildren = [
+                new() { Type = DestructibleObjectChildTypeEnum.BASE, AssetName = "../LostLabyrinth/Platform_Teros1.png", X = -width / 2, Y = -height / 2, W = width, H = height },
+                new() { Type = DestructibleObjectChildTypeEnum.HURT, AssetName = "../LostLabyrinth/Platform_Teros4.png", X = -width / 2, Y = -height / 2, W = width, H = height },
+                new() { Type = DestructibleObjectChildTypeEnum.TRIM, AssetName = "../Batavia/BAT_Mist1.png", X = -width / 2, Y = -height / 2, W = width, H = height },
+            ],
         };
         foreach (AbstractCollision col in result.Collisions) col.Parent = result;
-        foreach (Asset ass in result.Assets) ass.Parent = result;
-        foreach (Asset ass in result.HurtAssets) ass.Parent = result;
-        foreach (Asset ass in result.TrimAssets) ass.Parent = result;
+        foreach (DestructibleObject.AssetChild ass in result.AssetChildren) ass.Parent = result;
         return result;
     }
 }

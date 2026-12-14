@@ -21,7 +21,9 @@ public sealed partial class PropertiesWindow
             level.CommandHistory.SetAllowMerge(false);
         }
 
+        ImGui.PushID(o.GetHashCode());
         _propChanged |= ShowProperties(o, level, data);
+        ImGui.PopID();
 
         ImGui.End();
     }
@@ -29,7 +31,7 @@ public sealed partial class PropertiesWindow
     private static bool RemoveButton<T>(T value, EditorLevel level)
         where T : class
     {
-        if (!ImGui.Button($"Delete##{value.GetHashCode()}")) return false;
+        if (!ImGui.Button("Delete")) return false;
         return WmeUtils.RemoveObject(value, level.Level.Desc, level.CommandHistory);
     }
 

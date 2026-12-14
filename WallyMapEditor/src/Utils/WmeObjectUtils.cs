@@ -59,7 +59,7 @@ public static partial class WmeUtils
         return obj switch
         {
             Background => ld.Backgrounds,
-            AbstractAsset a => a.Parent is null ? ld.Assets : a.Parent.GetChildrenArray(a),
+            AbstractAsset a => a.Parent is null ? ld.Assets : a.Parent.Children,
             AnimatedBackground => ld.AnimatedBackgrounds,
             LevelAnim => ld.LevelAnims,
             LevelAnimation => ld.LevelAnimations,
@@ -108,7 +108,7 @@ public static partial class WmeUtils
             if (a.Parent is null)
                 ld.Assets = arr;
             else
-                a.Parent.SetChildrenArray(a, arr);
+                a.Parent.Children = arr;
             return true;
         }
         else if (obj is AnimatedBackground)

@@ -397,7 +397,7 @@ public sealed class ExportWindow(PathPreferences prefs, BackupsList backups)
                 string assetName = background.AssetName;
                 string assetNameExtension = Path.GetExtension(assetName);
                 if (assetNameExtension != ".png" && assetNameExtension != ".jpg")
-                    yield return $"A Background has AssetName of \"{assetName}\", but the game only supports png and jpg";
+                    yield return $"A Background has AssetName with extension \"{assetNameExtension}\", but the game only supports png and jpg";
                 string assetNamePath = Path.Combine(brawlPath, "Backgrounds", assetName);
                 if (!WmeUtils.IsSubPathOf(assetNamePath, brawlPath))
                     yield return $"A Background has AssetName of \"{assetName}\", which would end up outside the brawlhalla path";
@@ -407,7 +407,7 @@ public sealed class ExportWindow(PathPreferences prefs, BackupsList backups)
                 {
                     string animatedAssetNameExtension = Path.GetExtension(animatedAssetName);
                     if (animatedAssetNameExtension != ".png" && animatedAssetNameExtension != ".jpg")
-                        yield return $"A Background has AnimatedAssetName of \"{animatedAssetName}\", but the game only supports png and jpg";
+                        yield return $"A Background has AnimatedAssetName with extension \"{animatedAssetNameExtension}\", but the game only supports png and jpg";
                     string animatedAssetNamePath = Path.Combine(brawlPath, "Backgrounds", animatedAssetName);
                     if (!WmeUtils.IsSubPathOf(animatedAssetNamePath, brawlPath))
                         yield return $"A Background has AnimatedAssetName of \"{animatedAssetName}\", which would end up outside the brawlhalla path";
@@ -429,38 +429,18 @@ public sealed class ExportWindow(PathPreferences prefs, BackupsList backups)
                     string assetNamePath = Path.Combine(assetDirPath, assetName);
                     string assetNameExtension = Path.GetExtension(assetName);
                     if (assetNameExtension != ".png" && assetNameExtension != ".jpg")
-                        yield return $"A Background has AssetName of \"{assetName}\", but the game only supports png and jpg";
+                        yield return $"A {((ISerializable)asset).GetXmlName()} has AssetName with extension \"{assetNameExtension}\", but the game only supports png and jpg";
                     if (!WmeUtils.IsSubPathOf(assetNamePath, brawlPath))
-                        yield return $"A {asset.GetType().Name} has AssetName of \"{assetName}\", which would end up outside the brawlhalla path";
+                        yield return $"A {((ISerializable)asset).GetXmlName()} has AssetName of \"{assetName}\", which would end up outside the brawlhalla path";
                 }
 
-                if (asset is Platform platform && platform.AssetChildren is not null)
+                if (asset is IAssetParent assetParent)
                 {
-                    foreach (AbstractAsset child in platform.AssetChildren)
+                    foreach (AbstractAsset child in assetParent.Children ?? [])
                     {
                         foreach (string warning in checkAsset(child, assetDirPath, brawlPath))
                             yield return warning;
                     }
-                }
-                else if (asset is MovingPlatform mp)
-                {
-                    foreach (AbstractAsset child in mp.Assets)
-                    {
-                        foreach (string warning in checkAsset(child, assetDirPath, brawlPath))
-                            yield return warning;
-                    }
-                }
-                else if (asset is DestructibleObject dob)
-                {
-                    foreach (AbstractAsset child in dob.Assets)
-                        foreach (string warning in checkAsset(child, assetDirPath, brawlPath))
-                            yield return warning;
-                    foreach (AbstractAsset child in dob.HurtAssets)
-                        foreach (string warning in checkAsset(child, assetDirPath, brawlPath))
-                            yield return warning;
-                    foreach (AbstractAsset child in dob.TrimAssets)
-                        foreach (string warning in checkAsset(child, assetDirPath, brawlPath))
-                            yield return warning;
                 }
             }
         }

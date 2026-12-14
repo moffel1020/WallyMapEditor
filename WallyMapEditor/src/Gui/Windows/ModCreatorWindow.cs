@@ -349,7 +349,7 @@ public sealed class ModCreatorWindow(PathPreferences prefs)
         AbstractAssetWithAssetName asset when asset.AssetName is not null => [asset.AssetName],
         MovingPlatform mp => mp.Assets.SelectMany(FindChildAssetNames),
         Platform p when p.AssetChildren is not null => p.AssetChildren.SelectMany(FindChildAssetNames),
-        DestructibleObject dob => dob.Assets.Concat(dob.HurtAssets).Concat(dob.TrimAssets).SelectMany(FindChildAssetNames),
+        DestructibleObject dob => dob.AssetChildren.SelectMany(FindChildAssetNames),
         _ => throw new Exception("Could not find associated assets. Unimplemented AbstractAsset type")
     };
 }
