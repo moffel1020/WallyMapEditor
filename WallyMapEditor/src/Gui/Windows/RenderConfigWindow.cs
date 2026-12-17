@@ -151,6 +151,7 @@ public sealed class RenderConfigWindow
         config.ShowFireOffsetLocation = ImGuiExt.Checkbox("Pressure plate fire offset##config", config.ShowFireOffsetLocation);
         config.ShowFireOffsetLine = ImGuiExt.Checkbox("Pressure plate line to fire offset##config", config.ShowFireOffsetLine);
         config.ShowFireDirection = ImGuiExt.Checkbox("Pressure plate fire direction##config", config.ShowFireDirection);
+        config.ShowDestrucibleObjectHurtbox = ImGuiExt.Checkbox("Destructible object hurtbox##config", config.ShowDestrucibleObjectHurtbox);
 
         ImGui.SeparatorText("Spawns##config");
         config.ShowRespawn = ImGuiExt.Checkbox("Respawns##config", config.ShowRespawn);
@@ -160,7 +161,7 @@ public sealed class RenderConfigWindow
         config.ShowAssets = ImGuiExt.Checkbox("Assets##config", config.ShowAssets);
         config.ShowBackground = ImGuiExt.Checkbox("Backgrounds##config", config.ShowBackground);
         config.AnimatedBackgrounds = ImGuiExt.Checkbox("Animate backgrounds##config", config.AnimatedBackgrounds);
-        config.ShowDestructibleObjectAssets = ImGuiExt.EnumCombo("Destructible Object Assets##config", config.ShowDestructibleObjectAssets);
+        config.ShowDestructibleObjectAssets = ImGuiExt.EnumCombo("Destructible object assets##config", config.ShowDestructibleObjectAssets);
 
         ImGui.SeparatorText("NavNodes##config");
         config.ShowNavNode = ImGuiExt.Checkbox("NavNodes##config", config.ShowNavNode);
@@ -283,6 +284,8 @@ public sealed class RenderConfigWindow
                 config.ColorFireOffset = ImGuiExt.ColorPicker4("Pressure plate fire offset##configColors", config.ColorFireOffset);
                 config.ColorFireOffsetLine = ImGuiExt.ColorPicker4("Pressure plate line to fire location##configColors", config.ColorFireOffsetLine);
                 config.ColorFireDirection = ImGuiExt.ColorPicker4("Pressure plate fire direction arrow##configColors", config.ColorFireDirection);
+                ImGui.Spacing();
+                config.ColorDestructibleObjectHurtbox = ImGuiExt.ColorPicker4("Destructible object hurtbox##configColors", config.ColorDestructibleObjectHurtbox);
                 ImGui.TreePop();
             }
             if (ImGui.TreeNode("Respawns##configColors"))

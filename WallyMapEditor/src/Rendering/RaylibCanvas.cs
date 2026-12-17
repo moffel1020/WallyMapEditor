@@ -92,6 +92,67 @@ public sealed class RaylibCanvas : ICanvas
         ), (int)priority);
     }
 
+    public void DrawBoxCapsule(double x, double y, double w, double h, WmsColor color, WmsTransform trans, DrawPriorityEnum priority, object? caller)
+    {
+        double r = Math.Min(w, h) / 2;
+        double cx1 = x + r;
+        double cy1 = y + r;
+        double cx2 = x + w - r;
+        double cy2 = y + h - r;
+        // uses the fact that the two centers equal either vertically or horizontally
+        double dirX = w < h ? 0 : 1;
+        double dirY = w < h ? 1 : 0;
+
+        const int SEGMENTS = 36;
+        const int POINT_COUNT = 2 * (SEGMENTS + 1);
+
+        (double x, double y)[] points = new (double, double)[POINT_COUNT];
+        // semicircle around c2
+        for (int i = 0; i <= SEGMENTS; ++i)
+        {
+            double θ = Math.PI * i / SEGMENTS - Math.PI / 2;
+            (double Sin, double Cos) = Math.SinCos(θ);
+            points[i] = trans * (
+                cx2 + r * (dirX * Cos - dirY * Sin),
+                cy2 + r * (dirY * Cos + dirX * Sin)
+            );
+        }
+        // semicircle around c1
+        for (int i = 0; i <= SEGMENTS; ++i)
+        {
+            double θ = Math.PI * i / SEGMENTS + Math.PI / 2;
+            (double Sin, double Cos) = Math.SinCos(θ);
+            points[SEGMENTS + 1 + i] = trans * (
+                cx1 + r * (dirX * Cos - dirY * Sin),
+                cy1 + r * (dirY * Cos + dirX * Sin)
+            );
+        }
+
+        (double centerX, double centerY) = trans * (x + w / 2, y + h / 2);
+
+        // ensure counterclockwise order. TODO: check just determinant?
+        if (WmeUtils.IsPolygonClockwise(points))
+        {
+            Array.Reverse(points);
+        }
+
+        DrawingQueue.Push((caller, () =>
+        {
+            Rlgl.Begin(DrawMode.Triangles);
+            Rlgl.Color4ub(color.R, color.G, color.B, color.A);
+            for (int i = 0; i < POINT_COUNT; i++)
+            {
+                int next = (i + 1) % POINT_COUNT;
+
+                Rlgl.Vertex2f((float)centerX, (float)centerY);
+                Rlgl.Vertex2f((float)points[i].x, (float)points[i].y);
+                Rlgl.Vertex2f((float)points[next].x, (float)points[next].y);
+            }
+            Rlgl.End();
+        }
+        ), (int)priority);
+    }
+
     public void DrawString(double x, double y, string text, double fontSize, WmsColor color, WmsTransform trans, DrawPriorityEnum priority, object? caller)
     {
 
@@ -137,20 +198,18 @@ public sealed class RaylibCanvas : ICanvas
         Rlgl.Color4f(tintR * tintA, tintG * tintA, tintB * tintA, tintA);
         (double xMin, double yMin) = (x, y);
         (double xMax, double yMax) = (x + w, y + h);
-        (double, double)[] texCoords = [(0, 0), (0, 1), (1, 1), (1, 0), (0, 0)];
-        (double, double)[] points = [trans * (xMin, yMin), trans * (xMin, yMax), trans * (xMax, yMax), trans * (xMax, yMin), trans * (xMin, yMin)];
-        // raylib requires that the points be in counterclockwise order
+        (double, double)[] texCoords = [(0, 0), (0, 1), (1, 1), (1, 0)];
+        (double, double)[] points = [trans * (xMin, yMin), trans * (xMin, yMax), trans * (xMax, yMax), trans * (xMax, yMin)];
+        // ensure counterclockwise order. TODO: check just determinant?
         if (WmeUtils.IsPolygonClockwise(points))
         {
             Array.Reverse(texCoords);
             Array.Reverse(points);
         }
-        for (int i = 0; i < points.Length - 1; ++i)
+        for (int i = 0; i < points.Length; ++i)
         {
             Rlgl.TexCoord2f((float)texCoords[i].Item1, (float)texCoords[i].Item2);
             Rlgl.Vertex2f((float)points[i].Item1, (float)points[i].Item2);
-            Rlgl.TexCoord2f((float)texCoords[i + 1].Item1, (float)texCoords[i + 1].Item2);
-            Rlgl.Vertex2f((float)points[i + 1].Item1, (float)points[i + 1].Item2);
         }
         Rlgl.End();
         Rlgl.SetTexture(0);
@@ -163,16 +222,15 @@ public sealed class RaylibCanvas : ICanvas
         Rlgl.Color4ub(color.R, color.G, color.B, color.A);
         (double xMin, double yMin) = (x, y);
         (double xMax, double yMax) = (x + w, y + h);
-        (double, double)[] points = [trans * (xMin, yMin), trans * (xMin, yMax), trans * (xMax, yMax), trans * (xMax, yMin), trans * (xMin, yMin)];
-        // raylib requires that the points be in counterclockwise order
+        (double, double)[] points = [trans * (xMin, yMin), trans * (xMin, yMax), trans * (xMax, yMax), trans * (xMax, yMin)];
+        // ensure counterclockwise order. TODO: check just determinant?
         if (WmeUtils.IsPolygonClockwise(points))
         {
             Array.Reverse(points);
         }
-        for (int i = 0; i < points.Length - 1; ++i)
+        for (int i = 0; i < points.Length; ++i)
         {
             Rlgl.Vertex2f((float)points[i].Item1, (float)points[i].Item2);
-            Rlgl.Vertex2f((float)points[i + 1].Item1, (float)points[i + 1].Item2);
         }
         Rlgl.End();
     }
